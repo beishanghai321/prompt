@@ -823,7 +823,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1202";
+      window.__BUILD = "1130-1211";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2529,6 +2529,7 @@ function followStatus(msg, warn){
 
 function stopFollow(){
   FLW.on = false;
+  try{ stopCloudEngine(); CLOUD_STARTED = false; }catch(_){}
   try{ stopMicMonitor(); }catch(_){}
   try{ localAsrStop(); }catch(_){}
   if (FLW.rec){ try { FLW.rec.onend = null; FLW.rec.stop(); } catch(_){} FLW.rec = null; }
@@ -2941,32 +2942,203 @@ function localAsrStop(){
   try{ LASR.ctx && LASR.ctx.close(); }catch(_){}
   LASR.ctx = null; LASR.node = null; LASR.buf = []; LASR.bufLen = 0;
 }
+/* ---------- 混合识别引擎：云端流式 → 浏览器识别 → 本地模型 ---------- */
+const ENGINE_KEY = "tyc_asr_engine";     // auto | cloud | browser | local
+function enginePref(){
+  try{ return localStorage.getItem(ENGINE_KEY) || "auto"; }catch(_){ return "auto"; }
+}
+function setEnginePref(v){ try{ localStorage.setItem(ENGINE_KEY, v); }catch(_){} }
+
+const CLOUD = { ws:null, ctx:null, stream:null, node:null, ok:false, frames:0, lastText:"", gotResultAt:0 };
+
+function engineLabel(kind){
+  return kind === "cloud" ? "云端流式" : kind === "browser" ? "浏览器识别" : "本地 whisper";
+}
+
+/* 云端：讯飞 IAT 流式（签名 URL 由服务端签发） */
+async function startCloudEngine(){
+  const r = await fetch("/api/asr-token", { method:"POST" });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.ok || !d.url) throw new Error(d.error || "云端识别不可用");
+
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true } });
+  CLOUD.stream = stream;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+  CLOUD.ctx = ctx;
+  const src = ctx.createMediaStreamSource(stream);
+  const node = ctx.createScriptProcessor(4096, 1, 1);
+  CLOUD.node = node;
+
+  const ws = new WebSocket(d.url);
+  CLOUD.ws = ws;
+  ws.binaryType = "arraybuffer";
+  let started = false;
+  let seq = 0;
+
+  const sendFrame = (status, pcm16) => {
+    if (ws.readyState !== 1) return;
+    const audio = pcm16 ? b64FromBytes(new Uint8Array(pcm16.buffer)) : "";
+    const payload = {
+      data: { status, format: "audio/L16;rate=16000", encoding: "raw", audio }
+    };
+    if (status === 0){
+      payload.common = { app_id: d.appid };
+      payload.business = { language: "zh_cn", domain: "iat", accent: "mandarin", vad_eos: 2000, ptt: 1, nunum: 0 };
+    }
+    ws.send(JSON.stringify(payload));
+  };
+
+  ws.onopen = () => {
+    CLOUD.ok = true;
+    sendFrame(0, null);
+    started = true;
+    $("micState").textContent = "监听中（云端）";
+  };
+
+  ws.onmessage = ev => {
+    let msg; try{ msg = JSON.parse(ev.data); }catch(_){ return; }
+    if (msg.code && msg.code !== 0){ followStatus("云端识别出错：" + msg.message, true); return; }
+    const res = msg.data && msg.data.result;
+    if (!res || !res.ws) return;
+    let piece = "";
+    res.ws.forEach(w => (w.cw || []).forEach(c => { piece += c.w; }));
+    if (!piece) return;
+    CLOUD.lastText = (CLOUD.lastText + piece).slice(-300);
+    CLOUD.gotResultAt = Date.now();
+    FLW.transcript = CLOUD.lastText;
+    const r2 = followLocate(CLOUD.lastText);
+    if (r2.conf >= 0.45){
+      FLW.ptr = r2.pos; FLW.lastConf = r2.conf; FLW.lastMoveAt = Date.now(); FLW.nextAt = 0;
+      followPaint(); followStatus("跟读中（云端） · 置信 " + Math.round(r2.conf * 100) + "%");
+    } else {
+      followStatus("待命 · 云端听到：" + CLOUD.lastText.slice(-12), true);
+    }
+  };
+
+  ws.onerror = () => { CLOUD.ok = false; };
+  ws.onclose = () => {
+    CLOUD.ok = false;
+    stopCloudEngine();
+    if (FLW.on && !FLW.downgraded){ downgradeEngine("云端连接中断"); }
+  };
+
+  node.onaudioprocess = ev => {
+    if (!started || ws.readyState !== 1) return;
+    const inp = ev.inputBuffer.getChannelData(0);
+    const pcm = new Int16Array(inp.length);
+    for (let i = 0; i < inp.length; i++){
+      const s = Math.max(-1, Math.min(1, inp[i]));
+      pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    sendFrame(1, pcm);
+    seq++;
+    // 连续 3 秒没有任何识别结果 → 认为不可用，降级
+    if (!CLOUD.gotResultAt && Date.now() - (CLOUD.startedAt || (CLOUD.startedAt = Date.now())) > 6000){
+      downgradeEngine("云端 6 秒无结果");
+    }
+  };
+  CLOUD.startedAt = Date.now();
+  src.connect(node); node.connect(ctx.destination);
+}
+
+function stopCloudEngine(){
+  try{ if (CLOUD.ws && CLOUD.ws.readyState === 1) CLOUD.ws.send(JSON.stringify({ data:{ status:2, format:"audio/L16;rate=16000", encoding:"raw", audio:"" } })); }catch(_){}
+  try{ if (CLOUD.ws) CLOUD.ws.close(); }catch(_){}
+  try{ if (CLOUD.node) CLOUD.node.disconnect(); }catch(_){}
+  try{ if (CLOUD.stream) CLOUD.stream.getTracks().forEach(t => t.stop()); }catch(_){}
+  try{ if (CLOUD.ctx) CLOUD.ctx.close(); }catch(_){}
+  CLOUD.ws = null; CLOUD.node = null; CLOUD.stream = null; CLOUD.ctx = null;
+  CLOUD.ok = false; CLOUD.frames = 0; CLOUD.gotResultAt = 0; CLOUD.startedAt = 0; CLOUD.lastText = "";
+}
+
+function b64FromBytes(bytes){
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+
+/* 降级：云端 → 浏览器 → 本地 */
+function downgradeEngine(reason){
+  if (FLW.downgraded) return;
+  FLW.downgraded = true;
+  const next = CLOUD_STARTED ? "browser" : "local";
+  followStatus((reason || "云端不可用") + "，已切到" + engineLabel(next), true);
+  stopCloudEngine();
+  CLOUD_STARTED = false;
+  startEngine(next === "browser" && hasSpeechRecognition() ? "browser" : "local");
+}
+
+function hasSpeechRecognition(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+let CLOUD_STARTED = false;
+
+function startEngine(kind){
+  FLW.engine = kind;
+  if (kind === "cloud"){
+    CLOUD_STARTED = true;
+    startCloudEngine().catch(err => {
+      CLOUD_STARTED = false;
+      const p = enginePref();
+      if (p === "cloud" || p === "auto"){
+        const next = hasSpeechRecognition() ? "browser" : "local";
+        followStatus("云端不可用（" + (err && err.message || "未知") + "），已切到" + engineLabel(next), true);
+        startEngine(next);
+      } else {
+        followStatus("云端不可用：" + (err && err.message || ""), true);
+      }
+    });
+    return;
+  }
+  if (kind === "browser") return startBrowserEngine();
+  return startLocalEngine();
+}
+
+/* 选定引擎：auto 时按 云端→浏览器→本地 顺序挑第一个可用 */
+async function pickEngine(){
+  const p = enginePref();
+  if (p === "cloud") return "cloud";
+  if (p === "browser") return hasSpeechRecognition() ? "browser" : "local";
+  if (p === "local") return "local";
+  try{
+    const r = await fetch("/api/asr-token", { method:"GET" });
+    const d = await r.json().catch(() => ({}));
+    if (d && d.configured) return "cloud";
+  }catch(_){}
+  return hasSpeechRecognition() ? "browser" : "local";
+}
+
 function startFollow(){
   if (isGuest()){ followStatus("访客不可使用语音跟读，登录后可开启", true); return; }
   try{ followView = true; document.body.classList.add("allview"); FW_START = Date.now(); if (!FW) followBuild(); render(); paintClock();
     GLOBAL_RUN = false; GLOBAL_ACC = 0; startGlobalClock(); }catch(_){}
-  const useLocal = /[?&]asr=local/.test(location.search) || asrPref() === "local";
-  FLW.useLocal = useLocal;
-  try{ startMicMonitor(); }catch(_){}
-  if (useLocal){
-    FLW.on = true; FLW.ptr = 0; FLW.cue = -1; FLW.transcript = ""; FLW.pausedUntil = 0;
-    $("btnFollow").classList.add("on");
-    $("btnFollow").textContent = "■ 停止";
-    if (!FW) followBuild();
-    localAsrInit(() => localAsrStart().catch(err => followStatus("麦克风打不开：" + err.message, true)));
-    return;
-  }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){ followStatus("这个浏览器没有语音识别（用 Chrome / Edge），可加 ?asr=local 走本地模型", true); return; }
   if (!FW) followBuild();
   FLW.on = true; FLW.ptr = 0; FLW.cue = -1; FLW.transcript = ""; FLW.pausedUntil = 0;
+  FLW.downgraded = false;
   $("btnFollow").classList.add("on");
   $("btnFollow").textContent = "■ 停止";
+  try{ startMicMonitor(); }catch(_){}
+
+  pickEngine().then(kind => {
+    FLW.engine = kind;
+    FLW.useLocal = (kind === "local");
+    followStatus("跟读引擎：" + engineLabel(kind), false);
+    startEngine(kind);
+  }).catch(() => startEngine("local"));
+}
+
+function startLocalEngine(){
+  FLW.useLocal = true;
+  localAsrInit(() => localAsrStart().catch(err => followStatus("麦克风打不开：" + err.message, true)));
+}
+
+function startBrowserEngine(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ followStatus("这个浏览器没有语音识别，已改用本地模型", true); return startLocalEngine(); }
+  FLW.useLocal = false;
 
   const rec = new SR();
   rec.lang = "zh-CN"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
   rec.onresult = e => {
-    if (Date.now() < FLW.pausedUntil) return;          // 手动操作后暂停 3 秒
+    if (Date.now() < FLW.pausedUntil) return;
     let txt = "";
     for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
     FLW.transcript = txt;
@@ -2974,18 +3146,24 @@ function startFollow(){
     if (r.conf >= 0.45){ FLW.ptr = r.pos; FLW.lastConf = r.conf; FLW.lastMoveAt = Date.now(); FLW.nextAt = 0; followPaint(); followStatus("跟读中 · 置信 " + Math.round(r.conf * 100) + "%"); }
     else {
       followStatus("待命 · 没对上脚本（脱稿或识音不准）", true);
-      fwAskAI(txt);                                  // 交给 DeepSeek 重排，异步
+      fwAskAI(txt);
     }
   };
   rec.onerror = ev => {
     const m = { "not-allowed":"麦克风被拒绝：地址栏左侧图标里改成允许", "network":"连不上语音服务（Chrome 走 Google，国内常被挡）", "no-speech":"没听到声音", "audio-capture":"找不到麦克风" };
     followStatus(m[ev.error] || ("识别出错：" + ev.error), true);
+    // 网络被墙 / 服务不可用 → 自动降级到本地
+    if ((ev.error === "network" || ev.error === "service-not-allowed") && !FLW.downgraded){
+      FLW.downgraded = true;
+      followStatus("浏览器语音服务不可用，已切到本地模型", true);
+      try{ rec.stop(); }catch(_){}
+      startLocalEngine();
+    }
   };
-  rec.onend = () => { if (FLW.on){ setTimeout(() => { if (FLW.on){ try { rec.start(); } catch(_){} } }, 260); } };
+  rec.onend = () => { if (FLW.on && !FLW.downgraded){ setTimeout(() => { if (FLW.on){ try { rec.start(); } catch(_){} } }, 260); } };
   try { rec.start(); } catch(err){ followStatus("启动失败：" + err.message, true); }
   FLW.rec = rec;
 }
-
 /* 全文模式：滚动时同步左侧目录 */
 let syncRaf = 0;
 $("cues").addEventListener("scroll", () => {
@@ -3236,6 +3414,13 @@ document.addEventListener("keydown", e => {
 });
 try{ paintAccount(); }catch(_){}
 /* ---------- 跟读：麦克风监听 ---------- */
+function micEngineText(){
+  const k = FLW.engine || (FLW.useLocal ? "local" : "browser");
+  if (k === "cloud") return "云端流式";
+  if (k === "local") return "本地 whisper · " + (LASR.backend === "webgpu" ? "WebGPU" : "CPU");
+  return "浏览器识别";
+}
+
 const MIC = { stream:null, ctx:null, an:null, buf:null, raf:0, peak:0, err:"", own:false };
 
 function micPanelShow(on){
@@ -3251,7 +3436,7 @@ function micSetLive(on){
 
 async function startMicMonitor(force){
   micPanelShow(true);
-  $("micEngine").textContent = FLW.useLocal ? ("本地 whisper · " + (LASR.backend === "webgpu" ? "WebGPU" : "CPU")) : "浏览器识别";
+  $("micEngine").textContent = micEngineText();
 
   // 本地 whisper 已经在录音，直接复用它的流，绝不重复占用麦克风
   if (FLW.useLocal && LASR.stream && !MIC.stream){
@@ -3600,7 +3785,12 @@ $("btnFollow").onclick = () => {
   if (isGuest()){ followStatus("访客不可使用语音跟读，登录后可开启", true); return; }
   if (FLW.on){ stopFollow(); return; }
   asrModalOpen(true, "fwAsk");
-  $("fwGo").onclick = () => { asrModalOpen(false, "fwAsk"); setTimeout(startFollow, 180); };
+  try{ $("fwEngine").value = enginePref(); }catch(_){}
+  $("fwGo").onclick = () => {
+    try{ setEnginePref($("fwEngine").value || "auto"); }catch(_){}
+    asrModalOpen(false, "fwAsk");
+    setTimeout(startFollow, 180);
+  };
   $("fwCancel").onclick = () => asrModalOpen(false, "fwAsk");
 };
 
@@ -3793,6 +3983,15 @@ document.querySelectorAll('a[href$=".html"]').forEach(a => {
       <div class="asrmodal" style="width:min(420px,calc(100vw - 40px))">
         <div class="asrhead"><b>进入跟读模式</b><span>麦克风</span></div>
         <p class="asrdesc">跟读会把整份脚本合并成<b>连续一页</b>，高亮跟着你的声音往下走；计时切换为<b>全场总用时</b>（从 0 开始）。中途随时可以退出，回到分块手动模式。</p>
+        <div class="asrrow" style="margin:0 0 14px">
+          <label for="fwEngine">识别引擎</label>
+          <select id="fwEngine">
+            <option value="auto">自动（云端 → 浏览器 → 本地）</option>
+            <option value="cloud">云端流式（最快，需配置）</option>
+            <option value="browser">浏览器识别（免配置）</option>
+            <option value="local">本地离线模型（最慢）</option>
+          </select>
+        </div>
         <div class="asrask-b">
           <button class="primary" id="fwGo">开始跟读</button>
           <button id="fwCancel">取消</button>
