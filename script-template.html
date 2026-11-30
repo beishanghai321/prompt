@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>直播脚本模板：暖场/痛点/产品/答疑/收尾五段式（可直接复制）| Arvea</title>
+<meta name="description" content="一份能直接用的直播脚本模板：暖场留人、痛点唤醒、产品讲解、答疑互动、收尾逼单五段式结构，含每段时长建议、话术示例与完整可复制的脚本样例，并说明怎么写才能直接导进提词器。" />
+<meta name="keywords" content="直播脚本模板,直播话术,暖场话术,痛点话术,直播脚本怎么写,提词脚本" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/script-template" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="直播脚本模板：暖场/痛点/产品/答疑/收尾五段式" />
+<meta property="og:description" content="五段式直播脚本模板，含时长配比、话术示例与可复制的完整样例。" />
+<meta property="og:url" content="https://prompt.arvea.cn/script-template" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<link rel="icon" href="assets/logo-mark-v3.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Regular.woff2") format("woff2")}
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:600 900;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Semibold.woff2") format("woff2")}
+:root{
+  --ink:#1d1d1f;--ink-2:#3a3a3c;--muted:#6e6e73;--line:#e6e6eb;--primary:#0066cc;
+  --font:"Arvea Text",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.75;opacity:0;transition:opacity .24s ease}
+body.ready{opacity:1}body.leaving{opacity:0}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:54px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+.topbar .name{font-weight:600}.topbar .sub{color:var(--muted);font-size:13px}
+.topbar .sp{margin-left:auto;display:flex;gap:18px;font-size:13px}
+.topbar a{color:var(--ink-2);text-decoration:none}.topbar a:hover{color:var(--primary)}
+.wrap{max-width:760px;margin:0 auto;padding:40px 24px 80px}
+.crumbs{margin:0 0 22px;font-size:12.5px;color:var(--muted);display:flex;gap:8px}
+.crumbs a{color:var(--primary);text-decoration:none}
+h1{font-size:34px;line-height:1.28;letter-spacing:-.02em;font-weight:600;margin-bottom:14px}
+.lede{font-size:15px;color:var(--muted);margin-bottom:26px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:38px 0 12px}
+h3{font-size:16.5px;font-weight:600;margin:24px 0 8px}
+p{margin:10px 0;font-size:15px;color:var(--ink-2)}
+ul,ol{margin:10px 0 10px 22px;color:var(--ink-2);font-size:15px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f7f9fc;font-weight:600}
+code{background:#f3f5f8;border-radius:5px;padding:1.5px 5px;font-size:13px}
+pre{background:#0f1828;color:#e6edf6;border-radius:12px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.7;margin:14px 0}
+pre code{background:none;color:inherit;padding:0}
+blockquote{border-left:3px solid #cfe0f4;background:#f7fbff;padding:10px 14px;margin:14px 0;color:var(--ink-2);font-size:14px}
+.note{background:#fbfaf5;border:1px solid #f0ead6;border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);margin:16px 0}
+.cta{margin:34px 0 10px;padding:18px 20px;border:1px solid #cfe2f6;background:#f6faff;border-radius:14px}
+.cta b{display:block;margin-bottom:6px}
+.cta a{color:var(--primary);text-decoration:none}
+.footlinks{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.footlinks a{color:var(--primary);text-decoration:none}
+@media (max-width:760px){
+  h1{font-size:26px}h2{font-size:19px}
+  .wrap{padding:26px 18px 60px}
+  .topbar a{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
+  table{font-size:12.5px}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://prompt.arvea.cn/script-template#article",
+      "headline": "直播脚本模板：暖场/痛点/产品/答疑/收尾五段式",
+      "description": "五段式直播脚本模板，含时长配比、话术示例与可复制的完整样例，并说明怎么写才能直接导进提词器。",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "author": { "@type": "Organization", "name": "Arvea" },
+      "publisher": { "@type": "Organization", "name": "Arvea", "logo": { "@type": "ImageObject", "url": "https://prompt.arvea.cn/assets/logo-mark-v3.svg" } },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://prompt.arvea.cn/script-template" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://prompt.arvea.cn/script-template#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        { "@type": "Question", "name": "直播脚本一般写多少字？", "acceptedAnswer": { "@type": "Answer", "text": "按每分钟 220—280 字估算。45 分钟的单人场约 1 万—1.2 万字；如果中途有视频、连麦、答疑，可减到 7000—8000 字。宁可留白，也不要写满。" } },
+        { "@type": "Question", "name": "五段式里哪一段最重要？", "acceptedAnswer": { "@type": "Answer", "text": "对私域直播，前 5 分钟的暖场决定留人率，最后 10 分钟的收尾决定成交。中间的产品讲解反而是最容易替换的部分，可以按场次调整。" } },
+        { "@type": "Question", "name": "脚本写好了怎么变成提词？", "acceptedAnswer": { "@type": "Answer", "text": "把脚本存成 .docx，每段台词前加【说话人】，用「环节N：名称（a—b分钟）」标出板块，然后在 Arvea 提词工作台拖入即可自动拆成一句一行、按板块计时。" } }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://prompt.arvea.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://prompt.arvea.cn/about" },
+        { "@type": "ListItem", "position": 3, "name": "直播脚本模板", "item": "https://prompt.arvea.cn/script-template" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <span class="name">Arvea</span><span class="sub">提词工作台</span>
+  <span class="sp"><a href="index.html">首页</a><a href="studio.html">开始制作</a></span>
+</div>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">直播脚本模板</span></nav>
+
+  <h1>直播脚本模板：暖场 / 痛点 / 产品 / 答疑 / 收尾五段式</h1>
+  <p class="lede">一份能直接用的结构：每段该讲什么、讲多久、怎么开场怎么收，末尾附完整可复制的脚本样例。</p>
+
+  <h2>为什么用五段式</h2>
+  <p>直播脚本最常见的两个失败：一是全程都在卖货，观众 3 分钟就走了；二是讲得太散，45 分钟过去还没说清楚买什么。五段式的价值在于<strong>把“留人”和“成交”分开放</strong>——先用前两段把人留下，再谈产品，最后集中收割。</p>
+
+  <h2>五段的时间配比</h2>
+  <table>
+    <thead><tr><th style="width:22%">段落</th><th style="width:16%">45 分钟场</th><th>核心任务</th></tr></thead>
+    <tbody>
+      <tr><td>① 暖场留人</td><td>0—5 分钟</td><td>让人知道“今天讲什么、值不值得留”，完成关注/加群/扣字动作</td></tr>
+      <tr><td>② 痛点唤醒</td><td>5—12 分钟</td><td>用具体场景说到观众自己身上，让他意识到“我需要”</td></tr>
+      <tr><td>③ 产品讲解</td><td>12—30 分钟</td><td>讲清楚是什么、凭什么信、适合谁、怎么用</td></tr>
+      <tr><td>④ 答疑互动</td><td>30—40 分钟</td><td>处理异议（贵、不敢吃、怕没用），把犹豫变成默认</td></tr>
+      <tr><td>⑤ 收尾逼单</td><td>40—45 分钟</td><td>说清政策与截止时间，给一个明确的下一步</td></tr>
+    </tbody>
+  </table>
+  <div class="note">时间是参考值，不是铁律。但有一条经验：<strong>产品讲解不要超过总时长的 40%</strong>，超了观众会觉得“这条直播只有广告”。</div>
+
+  <h2>① 暖场留人（0—5 分钟）</h2>
+  <h3>要做的三件事</h3>
+  <ol>
+    <li><b>报身份</b>：你是谁、今天以什么身份在这儿（主播、厂家、医生、老师）。</li>
+    <li><b>给理由</b>：今天为什么值得听——新品、专场、答疑、福利，只能选一个重点。</li>
+    <li><b>给动作</b>：让人现在做一件小事（扣 1、点赞、加群），互动越早，停留越长。</li>
+  </ol>
+  <h3>话术示例</h3>
+  <blockquote>各位叔叔阿姨上午好，我是曹医生。今天这场不讲别的，就把冬天最容易被忽略的三件事讲透：血压为什么一冷就往上走、夜里为什么睡不踏实、冬天到底该怎么吃。听完您至少能自己判断一件事——现在这套吃法，对不对。</blockquote>
+
+  <h2>② 痛点唤醒（5—12 分钟）</h2>
+  <p>这一段的关键是<strong>具体</strong>。不要写“很多人有健康困扰”，要写“一降温就头晕、上楼两层就喘、夜里三点醒了睡不着”。观众不是被道理说服的，是被“这说的不就是我”击中的。</p>
+  <h3>可用结构：四个问题 + 一个转折</h3>
+  <ul>
+    <li>列举 3—4 个具体场景，每说一个就让观众在公屏扣字（中/有/1）；</li>
+    <li>然后转折：“如果中了两个以上，接下来的十分钟您一定要听。”</li>
+  </ul>
+
+  <h2>③ 产品讲解（12—30 分钟）</h2>
+  <p>很多脚本在这一段失控：讲成分讲到停不下来，观众却不知道“这东西跟我有什么关系”。建议按四个问题组织，每个问题 3—5 分钟：</p>
+  <table>
+    <thead><tr><th style="width:26%">问题</th><th>要讲的内容</th></tr></thead>
+    <tbody>
+      <tr><td>这是什么</td><td>品类、形态、核心成分，一句话说清，不堆术语</td></tr>
+      <tr><td>凭什么信</td><td>资质、批号、检测、产地、临床试验（有就讲，没有就讲工艺与来源）</td></tr>
+      <tr><td>适合谁</td><td>明确人群与<strong>不适用人群</strong>，敢说“不适合谁”反而更可信</td></tr>
+      <tr><td>怎么用</td><td>吃法、频次、周期、和药物的关系（涉及药品必须提示遵医嘱）</td></tr>
+    </tbody>
+  </table>
+  <div class="note">合规提醒：保健食品不得宣称治疗作用。脚本里凡出现“治好、根治、替代药物”这类表述，都应改成“辅助、有助于、日常调养”。这不是保守，是直播能不能持续做的底线。</div>
+
+  <h2>④ 答疑互动（30—40 分钟）</h2>
+  <p>答疑不是“等人问”，而是<strong>替观众问出他不好意思问的</strong>。准备 6—8 个高频异议，按这个顺序讲：</p>
+  <ol>
+    <li>价格类：为什么比某平台贵／为什么现在买划算；</li>
+    <li>效果类：多久能感觉到、没效果怎么办；</li>
+    <li>安全类：有没有副作用、和现在的药冲不冲突；</li>
+    <li>信任类：是不是正品、售后怎么处理。</li>
+  </ol>
+
+  <h2>⑤ 收尾逼单（40—45 分钟）</h2>
+  <p>收尾只做三件事：<strong>复述价值、说清政策、给截止</strong>。不要在这一段引入新信息，观众记不住。</p>
+  <blockquote>今天就三件事：一是这个价只在今天这场；二是下单后 48 小时内发出，七天无理由；三是收到不会吃、或者吃了不合适，直接找客服，我们有人一对一教。现在公屏扣「要」，助理把链接发您。</blockquote>
+
+  <h2>完整可复制模板</h2>
+  <p>下面这份可以直接粘进 Word，把方括号里的内容换成你的，再存成 .docx。用 <code>【说话人】</code> 标台词、用 <code>环节N：名称（a—b分钟）</code> 标板块，导进提词器就能自动拆成一句一行并按板块计时。</p>
+  <pre><code>环节1：暖场留人（0—5分钟）
+【主播】各位家人上午好，我是[名字]，今天这场讲[主题]。
+【主播】今天只讲三件事：[要点1]、[要点2]、[要点3]，听完您能自己判断[具体收益]。
+【主播】先帮我个忙，公屏扣个「1」，让我知道您在。
+中控配合：发首轮红包；置顶「今天讲什么」。
+
+环节2：痛点唤醒（5—12分钟）
+【主播】先说第一个场景：[具体场景，如"一降温就头晕"]，有的扣「1」。
+【主播】第二个：[场景2]。
+【主播】第三个：[场景3]。
+【主播】中了两个以上的家人，接下来的十分钟别走开。
+中控配合：把「四条全中」的评论置顶。
+
+环节3：产品讲解（12—30分钟）
+【主播】先说这是什么：[一句话定义]。
+【主播】凭什么信：[资质/批号/检测/产地]。
+【主播】适合谁：[人群]；不适合谁：[不适用人群]。
+【主播】怎么用：[用法用量/周期]，正在吃药的家人一定要先问医生。
+中控配合：弹资质特写；把「不适用人群」固定在屏幕下方。
+
+环节4：答疑互动（30—40分钟）
+【主播】第一个问题，为什么比别处贵：[解释]。
+【主播】第二个，多久能感觉到：[说明]。
+【主播】第三个，和现在的药冲不冲突：[说明 + 遵医嘱]。
+中控配合：把高频问题整理成文字贴公屏。
+
+环节5：收尾逼单（40—45分钟）
+【主播】今天三件事：价格只在今天、48 小时发货、七天无理由。
+【主播】想要的公屏扣「要」，助理把链接发您。
+【主播】感谢大家，明天同一时间讲[下期主题]。
+中控配合：切下一场预告；关闭优惠倒计时。</code></pre>
+
+  <h2>三个常见错误</h2>
+  <ul>
+    <li><b>暖场太长</b>：前 5 分钟还在寒暄，人已经走了一半。暖场只做“报身份、给理由、给动作”。</li>
+    <li><b>产品段没有“不适用人群”</b>：观众会觉得你在硬推。写清不适合谁，反而提升信任和退货率。</li>
+    <li><b>收尾临时加信息</b>：最后三分钟才说“还有个赠品”，观众记不住，也来不及决策。政策要在答疑段之前想清楚。</li>
+  </ul>
+
+  <div class="cta">
+    <b>把这份模板变成提词屏</b>
+    在 <a href="studio.html">Arvea 提词工作台</a> 里拖入 docx，会自动分板块、标明说话人、按板块倒计时；接上 AI 还能自动起标题、把中控动作排到该执行的那一句。
+  </div>
+
+  <div class="footlinks">
+    相关内容：<a href="about.html">它是什么、适合谁用</a> · <a href="guide.html">脚本格式完整说明</a> · <a href="control-room.html">中控提词怎么做</a>
+  </div>
+  <p style="margin-top:22px;font-size:12px;color:#9aa0a6">内容更新于 2026-11-30</p>
+</div>
+
+<script>
+document.body.classList.add("ready");
+document.querySelectorAll('a[href$=".html"]').forEach(a => {
+  a.addEventListener("click", e => {
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    e.preventDefault();
+    document.body.classList.remove("ready"); document.body.classList.add("leaving");
+    setTimeout(()=> location.href = href, 200);
+  });
+});
+</script>
+</body>
+</html>

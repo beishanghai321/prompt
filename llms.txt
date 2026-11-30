@@ -66,6 +66,8 @@ A：站点账号可不限次数；访客身份仅可体验一次（按 IP 记账
 - 首页（产品介绍与登录入口）：https://prompt.arvea.cn/
 - 关于（产品定位、能力清单、FAQ）：https://prompt.arvea.cn/about
 - 使用说明（脚本格式、AI、跟读、常见问题）：https://prompt.arvea.cn/guide
+- 直播脚本模板（五段式，含可复制样例）：https://prompt.arvea.cn/script-template
+- 中控提词怎么做（分工、时机、12 个失误）：https://prompt.arvea.cn/control-room
 
 ## 联系
 

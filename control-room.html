@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>中控提词怎么做：分工、时机与 12 个常见失误 | Arvea</title>
+<meta name="description" content="直播中控到底做什么：和中控台的分工、提词怎么配合主播节奏、红包/弹链接/贴资质该在第几句执行，以及 12 个最常见的失误与改法，附中控配合写法示例。" />
+<meta name="keywords" content="直播中控,中控提词,中控配合,直播分工,带货直播,提词器" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/control-room" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="中控提词怎么做：分工、时机与 12 个常见失误" />
+<meta property="og:description" content="中控的分工、动作时机、提词配合方式，以及 12 个最常见失误与改法。" />
+<meta property="og:url" content="https://prompt.arvea.cn/control-room" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<link rel="icon" href="assets/logo-mark-v3.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Regular.woff2") format("woff2")}
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:600 900;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Semibold.woff2") format("woff2")}
+:root{
+  --ink:#1d1d1f;--ink-2:#3a3a3c;--muted:#6e6e73;--line:#e6e6eb;--primary:#0066cc;
+  --font:"Arvea Text",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.75;opacity:0;transition:opacity .24s ease}
+body.ready{opacity:1}body.leaving{opacity:0}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:54px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+.topbar .name{font-weight:600}.topbar .sub{color:var(--muted);font-size:13px}
+.topbar .sp{margin-left:auto;display:flex;gap:18px;font-size:13px}
+.topbar a{color:var(--ink-2);text-decoration:none}.topbar a:hover{color:var(--primary)}
+.wrap{max-width:760px;margin:0 auto;padding:40px 24px 80px}
+.crumbs{margin:0 0 22px;font-size:12.5px;color:var(--muted);display:flex;gap:8px}
+.crumbs a{color:var(--primary);text-decoration:none}
+h1{font-size:34px;line-height:1.28;letter-spacing:-.02em;font-weight:600;margin-bottom:14px}
+.lede{font-size:15px;color:var(--muted);margin-bottom:26px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:38px 0 12px}
+h3{font-size:16.5px;font-weight:600;margin:24px 0 8px}
+p{margin:10px 0;font-size:15px;color:var(--ink-2)}
+ul,ol{margin:10px 0 10px 22px;color:var(--ink-2);font-size:15px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f7f9fc;font-weight:600}
+code{background:#f3f5f8;border-radius:5px;padding:1.5px 5px;font-size:13px}
+pre{background:#0f1828;color:#e6edf6;border-radius:12px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.7;margin:14px 0}
+pre code{background:none;color:inherit;padding:0}
+blockquote{border-left:3px solid #cfe0f4;background:#f7fbff;padding:10px 14px;margin:14px 0;color:var(--ink-2);font-size:14px}
+.note{background:#fbfaf5;border:1px solid #f0ead6;border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);margin:16px 0}
+.cta{margin:34px 0 10px;padding:18px 20px;border:1px solid #cfe2f6;background:#f6faff;border-radius:14px}
+.cta b{display:block;margin-bottom:6px}
+.cta a{color:var(--primary);text-decoration:none}
+.footlinks{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.footlinks a{color:var(--primary);text-decoration:none}
+@media (max-width:760px){
+  h1{font-size:26px}h2{font-size:19px}
+  .wrap{padding:26px 18px 60px}
+  .topbar a{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
+  table{font-size:12.5px}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://prompt.arvea.cn/control-room#article",
+      "headline": "中控提词怎么做：分工、时机与 12 个常见失误",
+      "description": "直播中控的分工、动作时机、与提词的配合方式，以及 12 个最常见失误与改法。",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "author": { "@type": "Organization", "name": "Arvea" },
+      "publisher": { "@type": "Organization", "name": "Arvea", "logo": { "@type": "ImageObject", "url": "https://prompt.arvea.cn/assets/logo-mark-v3.svg" } },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://prompt.arvea.cn/control-room" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://prompt.arvea.cn/control-room#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        { "@type": "Question", "name": "中控和运营是同一个人吗？", "acceptedAnswer": { "@type": "Answer", "text": "小场可以兼任，45 分钟以上或双人场建议分开：运营看数据与投放，中控盯节奏与动作执行。同一个人兼任时，最容易漏掉的是「弹链接」和「贴资质」这类需要精确时机的动作。" } },
+        { "@type": "Question", "name": "中控怎么知道该在哪一句执行动作？", "acceptedAnswer": { "@type": "Answer", "text": "靠脚本里写清楚。以「中控配合：」开头单独写一行，注明动作内容，提词器会自动把它挂到对应那句台词下面，念到那句时中控就能看到。" } },
+        { "@type": "Question", "name": "红包和抽奖应该什么时候发？", "acceptedAnswer": { "@type": "Answer", "text": "红包放在留人节点（开场 2 分钟内、讲到关键卖点前），抽奖放在讲完一段需要过渡时。不要把红包放在收尾，那时的目标是成交而不是留人。" } }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://prompt.arvea.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://prompt.arvea.cn/about" },
+        { "@type": "ListItem", "position": 3, "name": "中控提词怎么做", "item": "https://prompt.arvea.cn/control-room" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <span class="name">Arvea</span><span class="sub">提词工作台</span>
+  <span class="sp"><a href="index.html">首页</a><a href="studio.html">开始制作</a></span>
+</div>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">中控提词怎么做</span></nav>
+
+  <h1>中控提词怎么做：分工、时机与 12 个常见失误</h1>
+  <p class="lede">中控不是“在旁边打字的人”。他决定观众什么时候看到链接、什么时候看到资质、什么时候被提醒还有 30 秒——这些都要精确到某一句台词。</p>
+
+  <h2>一、先分清三个角色</h2>
+  <table>
+    <thead><tr><th style="width:16%">角色</th><th>盯什么</th><th>典型动作</th></tr></thead>
+    <tbody>
+      <tr><td>主播</td><td>内容与情绪</td><td>讲、互动、逼单</td></tr>
+      <tr><td>中控</td><td>节奏与执行</td><td>发红包、弹链接、贴资质、改价、切板块、控评论</td></tr>
+      <tr><td>运营</td><td>数据与投放</td><td>看在线/转化、调投放、记录复盘点</td></tr>
+    </tbody>
+  </table>
+  <p>三者混在一起时，最先被牺牲的一定是“需要精确时机”的动作——因为主播在讲话，腾不出手。所以哪怕只有两个人，也要明确<strong>谁是中控</strong>。</p>
+
+  <h2>二、中控的四个工作阶段</h2>
+  <h3>1. 开播前 15 分钟</h3>
+  <ul>
+    <li>核对脚本：板块数与时长是否对得上，今天讲几个产品；</li>
+    <li>准备素材：资质图、检测报告、对比图、优惠券链接，全部预先打开；</li>
+    <li>预置文案：公屏置顶、欢迎语、常见问答，做成快捷短语。</li>
+  </ul>
+  <h3>2. 开场 5 分钟（留人）</h3>
+  <p>这几分钟中控最忙：欢迎语、红包、置顶“今天讲什么”、把新进来的人导到群里。原则是<strong>每 60—90 秒必须有一次可见的动作</strong>，让刚进来的人觉得“这里在发生事情”。</p>
+  <h3>3. 主体 30 分钟（配合讲解）</h3>
+  <p>这一段中控的动作要跟着台词走，而不是跟着时间走。判断标准很简单：<strong>主播说到某个信息点，观众的第一反应是“在哪买/真的假的”，那一刻就该出现对应素材。</strong>比如主播说“国食健注 G20250013”，资质图应该在同一秒贴上去。</p>
+  <h3>4. 收尾 5 分钟（成交）</h3>
+  <ul>
+    <li>把链接再弹一次，并把价格/截止时间固定在屏幕下方；</li>
+    <li>统计口播提到的异议，把答案整理成一条公屏消息；</li>
+    <li>下播前记录：哪个板块掉人最快、哪个动作带来下单。</li>
+  </ul>
+
+  <h2>三、中控配合写在脚本里</h2>
+  <p>最省事的做法是把它写进脚本，以「中控配合：」开头单独一行。提词器会按内容把每条动作挂到对应的那句台词下面，念到那句时中控就能看到。</p>
+  <pre><code>环节3：产品讲解（12—30分钟）
+【主播】先看蓝帽子，国食健注 G20250013，审批的保健功能是有助于维持血脂健康水平。
+中控配合：弹「国食健注G20250013」特写；把「保健功能」那一栏放大固定在屏幕下方。
+【主播】正在吃降脂药的家人注意，药不能停，一定要先问医生。
+中控配合：把「本品不能代替药物」贴片常驻。</code></pre>
+  <p>这样写有两个好处：一是中控不用记时间点，跟着台词走就行；二是换人上播时，动作不会丢。</p>
+
+  <h2>四、12 个常见失误</h2>
+  <table>
+    <thead><tr><th style="width:6%">#</th><th style="width:40%">失误</th><th>改法</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>红包开场一次性发完</td><td>拆成 3—4 次，卡在留人节点与段落过渡</td></tr>
+      <tr><td>2</td><td>链接只在开场弹一次</td><td>每个卖点讲完弹一次，收尾再弹一次</td></tr>
+      <tr><td>3</td><td>资质图等主播说完才贴</td><td>与台词同步，说到批号同一秒贴上</td></tr>
+      <tr><td>4</td><td>公屏置顶长期不换</td><td>每个板块换一次置顶，写“现在讲什么”</td></tr>
+      <tr><td>5</td><td>评论区只删不引导</td><td>用提问引导刷屏，把负面评论压下去</td></tr>
+      <tr><td>6</td><td>改价/上库存没提前说</td><td>动作前 10 秒由主播口播提示，避免误会</td></tr>
+      <tr><td>7</td><td>倒计时结束才想起切板块</td><td>用提词器的板块倒计时，提前 1 分钟准备</td></tr>
+      <tr><td>8</td><td>中控同时兼任客服</td><td>私信另开一个人或延迟处理，别打断节奏</td></tr>
+      <tr><td>9</td><td>素材在另一台电脑上</td><td>所有素材本机预开，避免现场找文件</td></tr>
+      <tr><td>10</td><td>没有“下播动作”</td><td>固定三句：预告下期、引导关注、提示售后</td></tr>
+      <tr><td>11</td><td>脚本没标说话人</td><td>双人场必须标，否则中控判断不了谁在说</td></tr>
+      <tr><td>12</td><td>事后不复盘</td><td>下播 10 分钟内记三条：掉人点、成交点、失误点</td></tr>
+    </tbody>
+  </table>
+
+  <h2>五、一个人做中控怎么办</h2>
+  <p>如果你既是主播又是中控（很多私域直播是这样），只能做减法：</p>
+  <ol>
+    <li>把动作数量砍到 3 类：红包、链接、资质；</li>
+    <li>全部前置成“说到就弹”，不做临时判断；</li>
+    <li>用提词器的全文视图，把中控提示直接看在同一屏上，不用切窗口。</li>
+  </ol>
+
+  <div class="cta">
+    <b>让中控提示跟着台词走</b>
+    在 <a href="studio.html">Arvea 提词工作台</a> 里，以「中控配合：」开头的动作会自动挂到对应那句台词下面；念到那句，提示正好在眼前。
+  </div>
+
+  <div class="footlinks">
+    相关内容：<a href="script-template.html">直播脚本模板（五段式）</a> · <a href="about.html">它是什么、适合谁用</a> · <a href="guide.html">脚本格式完整说明</a>
+  </div>
+  <p style="margin-top:22px;font-size:12px;color:#9aa0a6">内容更新于 2026-11-30</p>
+</div>
+
+<script>
+document.body.classList.add("ready");
+document.querySelectorAll('a[href$=".html"]').forEach(a => {
+  a.addEventListener("click", e => {
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    e.preventDefault();
+    document.body.classList.remove("ready"); document.body.classList.add("leaving");
+    setTimeout(()=> location.href = href, 200);
+  });
+});
+</script>
+</body>
+</html>
