@@ -3123,7 +3123,13 @@ function cloudOnAudio(ev){
     pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
   }
   try{
-    if (CLOUD.proto === "llm"){ CLOUD.ws.send(pcm.buffer); }
+    if (CLOUD.proto === "llm"){
+      // 大模型版要求约 1280 字节 / 40ms，按 640 采样切帧发送
+      for (let i = 0; i < pcm.length; i += 640){
+        const sl = pcm.subarray(i, Math.min(i + 640, pcm.length));
+        CLOUD.ws.send(sl.buffer.slice(sl.byteOffset, sl.byteOffset + sl.byteLength));
+      }
+    }
     else { CLOUD.ws.send(JSON.stringify({ data: { status:1, format:"audio/L16;rate=16000", encoding:"raw", audio: b64FromBytes(new Uint8Array(pcm.buffer)) } })); }
   }catch(_){}
 }
