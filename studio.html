@@ -823,7 +823,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1258";
+      window.__BUILD = "1130-1303";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -3003,7 +3003,7 @@ function openCloudWS(d){
     const payload = { data: { status, format: "audio/L16;rate=16000", encoding: "raw", audio: pcm16 ? b64FromBytes(new Uint8Array(pcm16.buffer)) : "" } };
     if (status === 0){
       payload.common = { app_id: d.appid };
-      payload.business = { language: "zh_cn", domain: "iat", accent: "mandarin", vad_eos: 2000, ptt: 1 };
+      payload.business = { language: "zh_cn", domain: "iat", accent: "mandarin", vad_eos: 1000, ptt: 1 };
     }
     ws.send(JSON.stringify(payload));
   };
