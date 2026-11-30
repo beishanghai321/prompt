@@ -1,0 +1,19 @@
+/* Noto Sans SC — 站点子集（可变字重 100–900，单文件 339KB）
+   font-display: optional → 首屏绝不闪动：字体没在首绘前就绪时，本次沿用系统字体，
+   下次访问（字体已缓存）直接以 Noto 渲染。 */
+@font-face{
+  font-family:"Noto Sans SC";
+  font-style:normal;
+  font-weight:100 900;
+  font-display:optional;
+  src:url("/assets/fonts/noto-site.woff2") format("woff2-variations"),
+      url("/assets/fonts/noto-site.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Noto Sans SC Fallback";
+  src:local("PingFang SC"),local("Microsoft YaHei"),local("Hiragino Sans GB"),local("Heiti SC"),local("SimHei");
+  size-adjust:102%;
+  ascent-override:88%;
+  descent-override:12%;
+  line-gap-override:0%;
+}
