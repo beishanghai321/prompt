@@ -133,15 +133,15 @@
   .seo-note{
     position:relative;z-index:2;                 /* 必须抬到背景光晕之上 */
     max-width:900px;margin:0 auto 20px;padding:0 24px;text-align:left;
+    font-size:13.5px;line-height:1.9;color:#4b4b50;
   }
-  .seo-note p{font-size:13.5px;line-height:1.75;color:#4b4b50;margin:0}
   .seo-note a{
-    display:inline-flex;align-items:center;gap:4px;margin-top:6px;
-    font-size:13.5px;line-height:1.6;color:var(--primary);text-decoration:none;
-    border-bottom:1px solid rgba(0,102,204,.25);transition:border-color .18s ease,color .18s ease;
+    color:var(--primary);text-decoration:none;white-space:nowrap;
+    border-bottom:1px solid rgba(0,102,204,.25);
+    transition:border-color .18s ease,color .18s ease;
   }
   .seo-note a:hover{color:#0052a3;border-bottom-color:var(--primary)}
-  .seo-note .arw{opacity:.7}
+  .seo-note .arw{opacity:.7;margin-left:2px}
   /* ---------- 顶栏 ---------- */
   .topbar{
     position:sticky;top:0;z-index:5;
@@ -407,10 +407,7 @@
     </form>
   </div>
 </div>
-<div class="seo-note">
-    <p>跑在浏览器里的<b>直播提词工具</b>：Word 脚本变成一句一行、按板块计时的中控提词屏。</p>
-    <a href="about.html">了解它是什么、适合谁用<span class="arw">›</span></a>
-  </div>
+<p class="seo-note">跑在浏览器里的<b>直播提词工具</b>：Word 脚本变成一句一行、按板块计时的中控提词屏。<a href="about.html">了解它是什么、适合谁用<span class="arw">›</span></a></p>
 <footer><a href="about.html">关于</a><i>·</i><a href="guide.html">使用说明</a><i>·</i><a href="script-template.html">脚本模板</a><i>·</i><a href="control-room.html">中控指南</a><i>·</i><a href="how-to-choose.html">选型指南</a><i>·</i><a href="docx-format.html">脚本规范</a><i>·</i><span>Arvea 直播提词工作台</span></footer>
 
 <script>
