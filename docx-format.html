@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>docx 脚本格式规范：一份能直接转提词的模板 | Arvea</title>
+<meta name="description" content="三条硬规则（说话人、一行一段、板块标题）、中控配合写法、到哪停，附最小可用模板与五个常见格式问题对照表。照着写，任何提词工具都能转得干净。" />
+<meta name="keywords" content="docx脚本,直播脚本格式,提词脚本规范,说话人标记" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/docx-format" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="docx 脚本格式规范：一份能直接转提词的模板" />
+<meta property="og:description" content="三条硬规则 + 一份最小模板，照着写就不会转失败。" />
+<meta property="og:url" content="https://prompt.arvea.cn/docx-format" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<link rel="icon" href="assets/logo-mark-v3.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Regular.woff2") format("woff2")}
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:600 900;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Semibold.woff2") format("woff2")}
+:root{--ink:#1d1d1f;--ink-2:#3a3a3c;--muted:#6e6e73;--line:#e6e6eb;--primary:#0066cc;--font:"Arvea Text",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.75;opacity:0;transition:opacity .24s ease}
+body.ready{opacity:1}body.leaving{opacity:0}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:54px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+.topbar .name{font-weight:600}.topbar .sub{color:var(--muted);font-size:13px}
+.topbar .sp{margin-left:auto;display:flex;gap:18px;font-size:13px}
+.topbar a{color:var(--ink-2);text-decoration:none}.topbar a:hover{color:var(--primary)}
+.wrap{max-width:760px;margin:0 auto;padding:40px 24px 80px}
+.crumbs{margin:0 0 22px;font-size:12.5px;color:var(--muted);display:flex;gap:8px}
+.crumbs a{color:var(--primary);text-decoration:none}
+h1{font-size:34px;line-height:1.28;letter-spacing:-.02em;font-weight:600;margin-bottom:14px}
+.lede{font-size:15px;color:var(--muted);margin-bottom:26px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:38px 0 12px}
+h3{font-size:16.5px;font-weight:600;margin:24px 0 8px}
+p{margin:10px 0;font-size:15px;color:var(--ink-2)}
+ul,ol{margin:10px 0 10px 22px;color:var(--ink-2);font-size:15px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f7f9fc;font-weight:600}
+code{background:#f3f5f8;border-radius:5px;padding:1.5px 5px;font-size:13px}
+pre{background:#0f1828;color:#e6edf6;border-radius:12px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.7;margin:14px 0}
+pre code{background:none;color:inherit;padding:0}
+blockquote{border-left:3px solid #cfe0f4;background:#f7fbff;padding:10px 14px;margin:14px 0;color:var(--ink-2);font-size:14px}
+.note{background:#fbfaf5;border:1px solid #f0ead6;border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);margin:16px 0}
+.cta{margin:34px 0 10px;padding:18px 20px;border:1px solid #cfe2f6;background:#f6faff;border-radius:14px}
+.cta b{display:block;margin-bottom:6px}
+.cta a{color:var(--primary);text-decoration:none}
+.footlinks{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.footlinks a{color:var(--primary);text-decoration:none}
+@media (max-width:760px){h1{font-size:26px}h2{font-size:19px}.wrap{padding:26px 18px 60px}.topbar a{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}table{font-size:12.5px}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://prompt.arvea.cn/docx-format#article",
+      "headline": "docx 脚本格式规范：一份能直接转提词的模板",
+      "description": "三条硬规则（说话人、一行一段、板块标题）、中控配合写法、到哪停，附最小可用模板与五个常见格式问题对照表。照着写，任何提词工具都能转得干净。",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "author": { "@type": "Organization", "name": "Arvea" },
+      "publisher": { "@type": "Organization", "name": "Arvea", "logo": { "@type": "ImageObject", "url": "https://prompt.arvea.cn/assets/logo-mark-v3.svg" } },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://prompt.arvea.cn/docx-format" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://prompt.arvea.cn/docx-format#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        { "@type": "Question", "name": "支持 .doc 吗？", "acceptedAnswer": { "@type": "Answer", "text": "不支持，请先在 Word 里另存为 .docx。老格式是二进制，浏览器端无法解析。" } },
+        { "@type": "Question", "name": "说话人名字可以多长？", "acceptedAnswer": { "@type": "Answer", "text": "建议 2—4 个字。太长会挤占提词屏空间，且容易被误判成普通文字。" } },
+        { "@type": "Question", "name": "没有板块标题能转吗？", "acceptedAnswer": { "@type": "Answer", "text": "能，整篇会合成一个「整场」板块。开启 AI 智能整理时，会按内容自动切成 4—8 个板块。" } }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://prompt.arvea.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://prompt.arvea.cn/about" },
+        { "@type": "ListItem", "position": 3, "name": "docx 脚本格式规范", "item": "https://prompt.arvea.cn/docx-format" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <span class="name">Arvea</span><span class="sub">提词工作台</span>
+  <span class="sp"><a href="index.html">首页</a><a href="studio.html">开始制作</a></span>
+</div>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">docx 脚本格式规范</span></nav>
+
+  <h1>docx 脚本格式规范：一份能直接转提词的模板</h1>
+  <p class="lede">同样一份脚本，写法不同，转出来的提词质量差很远。这一页给出最小规范，照着写就不会出现「没解析到台词」。</p>
+
+  <h2>为什么格式值得单独讲</h2>
+  <p>同样一份脚本，写法不同，转出来的提词质量差很远：可能整篇挤成一个板块、说话人全丢、中控提示混进台词。这一页给出<strong>最小规范</strong>——照着写，任何提词工具都能转得干净。</p>
+
+  <h2>三条硬规则</h2>
+  <h3>规则一：每段台词必须标说话人</h3>
+  <p>三种写法都认，选一种用到底：</p>
+  <pre><code>【曾老师】大家好，欢迎来到直播间。
+曹医生：各位家人上午好，我是曹医生。
+【孙总】：
+我是厂家品牌运营总监。</code></pre>
+  <p>第三种是「说话人单独占一行」，适合 Word 里习惯把名字单独成段的写法。注意名字控制在 2—4 个字。</p>
+
+  <h3>规则二：一个自然段 = 提词里的一句</h3>
+  <p>不要把三句话写成一坨。工具会按句号、问号、分号二次切短，但<strong>切分点取决于你写的标点</strong>；写成一坨时，切出来的断句会很生硬。</p>
+
+  <h3>规则三：板块标题可选，但有更好</h3>
+  <p>三种写法任选：</p>
+  <ul>
+    <li><code>环节1：暖场留人（0—4分钟）</code>——带起止分钟，可以按时长倒计时；</li>
+    <li><code>00:00-08:00 开场｜问候回归</code>——时间轴写法，适合整场脚本；</li>
+    <li><b>不写</b>——整篇会合成一个「整场」，也可以播，但失去分块计时。</li>
+  </ul>
+
+  <h2>中控动作怎么写</h2>
+  <p>以 <code>中控配合：</code> 开头单独一行，多条用分号隔开。它会挂到对应那句台词下面，<strong>不会混进台词里</strong>。</p>
+  <pre><code>【主播】先看蓝帽子，国食健注 G20250013。
+中控配合：弹「G20250013」特写；把「保健功能」那栏放大固定。</code></pre>
+
+  <h2>到哪停</h2>
+  <p>正文出现 <code>四、常见问题</code>、<code>附录</code>、<code>物料清单</code> 这类大标题后停止解析，后面的内容不会进提词。</p>
+
+  <h2>一份最小可用模板</h2>
+  <pre><code>环节1：暖场留人（0—5分钟）
+【主播】各位家人上午好，我是[名字]，今天讲[主题]。
+【主播】今天只讲三件事：[1]、[2]、[3]。
+中控配合：发首轮红包；置顶「今天讲什么」。
+
+环节2：痛点唤醒（5—12分钟）
+【主播】先说第一个场景：[场景1]，有的扣「1」。
+【主播】第二个：[场景2]。
+中控配合：把「四条全中」的评论置顶。</code></pre>
+
+  <h2>常见格式问题对照</h2>
+  <table>
+    <thead><tr><th style="width:38%">现象</th><th>原因与改法</th></tr></thead>
+    <tbody>
+      <tr><td>提示「没解析到台词」</td><td>台词没有标说话人；补上 <code>【名字】</code> 或 <code>名字：</code></td></tr>
+      <tr><td>只有 1 个板块「整场」</td><td>没有板块标题；补 <code>环节N：名称（a—b分钟）</code></td></tr>
+      <tr><td>多出一个奇怪的说话人</td><td>某段以「动词短语：」开头被误判；改写成完整句子</td></tr>
+      <tr><td>中控提示出现在台词中间</td><td>「中控配合：」没单独成行；换行重写</td></tr>
+      <tr><td>一行太长看不完</td><td>调小「每行最多字数」，或把长句按逗号拆开</td></tr>
+    </tbody>
+  </table>
+
+  <div class="cta">
+    <b>按这份规范写完，直接拖进去</b>
+    在 <a href="studio.html">Arvea 提词工作台</a> 里拖入 docx 就会自动拆成一句一行、按板块倒计时，中控动作落到对应台词；有 AI 智能整理时，没有标题的脚本也会自动分段。
+  </div>
+
+  <div class="footlinks">
+    相关内容：<a href="script-template.html">直播脚本模板（五段式）</a> · <a href="guide.html">完整使用说明</a> · <a href="control-room.html">中控提词怎么做</a>
+  </div>
+  <p style="margin-top:22px;font-size:12px;color:#9aa0a6">内容更新于 2026-11-30</p>
+</div>
+
+<script>
+document.body.classList.add("ready");
+document.querySelectorAll('a[href$=".html"]').forEach(a => {
+  a.addEventListener("click", e => {
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    e.preventDefault();
+    document.body.classList.remove("ready"); document.body.classList.add("leaving");
+    setTimeout(()=> location.href = href, 200);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI 提词和传统提词器的区别（含对比表）| Arvea</title>
+<meta name="description" content="传统提词器解决「字看得清」，AI 提词解决「知道你在念哪一句」。六个维度对比、各自适用场景、AI 提词的真实边界（逐字高亮、意译、双人抢话），以及试用时的判断标准。" />
+<meta name="keywords" content="AI提词,提词器对比,语音跟读提词,智能提词器" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/ai-vs-teleprompter" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="AI 提词和传统提词器的区别" />
+<meta property="og:description" content="六个维度对比，以及 AI 提词做不到的三件事。" />
+<meta property="og:url" content="https://prompt.arvea.cn/ai-vs-teleprompter" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<link rel="icon" href="assets/logo-mark-v3.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Regular.woff2") format("woff2")}
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:600 900;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Semibold.woff2") format("woff2")}
+:root{--ink:#1d1d1f;--ink-2:#3a3a3c;--muted:#6e6e73;--line:#e6e6eb;--primary:#0066cc;--font:"Arvea Text",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.75;opacity:0;transition:opacity .24s ease}
+body.ready{opacity:1}body.leaving{opacity:0}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:54px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+.topbar .name{font-weight:600}.topbar .sub{color:var(--muted);font-size:13px}
+.topbar .sp{margin-left:auto;display:flex;gap:18px;font-size:13px}
+.topbar a{color:var(--ink-2);text-decoration:none}.topbar a:hover{color:var(--primary)}
+.wrap{max-width:760px;margin:0 auto;padding:40px 24px 80px}
+.crumbs{margin:0 0 22px;font-size:12.5px;color:var(--muted);display:flex;gap:8px}
+.crumbs a{color:var(--primary);text-decoration:none}
+h1{font-size:34px;line-height:1.28;letter-spacing:-.02em;font-weight:600;margin-bottom:14px}
+.lede{font-size:15px;color:var(--muted);margin-bottom:26px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:38px 0 12px}
+h3{font-size:16.5px;font-weight:600;margin:24px 0 8px}
+p{margin:10px 0;font-size:15px;color:var(--ink-2)}
+ul,ol{margin:10px 0 10px 22px;color:var(--ink-2);font-size:15px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f7f9fc;font-weight:600}
+code{background:#f3f5f8;border-radius:5px;padding:1.5px 5px;font-size:13px}
+pre{background:#0f1828;color:#e6edf6;border-radius:12px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.7;margin:14px 0}
+pre code{background:none;color:inherit;padding:0}
+blockquote{border-left:3px solid #cfe0f4;background:#f7fbff;padding:10px 14px;margin:14px 0;color:var(--ink-2);font-size:14px}
+.note{background:#fbfaf5;border:1px solid #f0ead6;border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);margin:16px 0}
+.cta{margin:34px 0 10px;padding:18px 20px;border:1px solid #cfe2f6;background:#f6faff;border-radius:14px}
+.cta b{display:block;margin-bottom:6px}
+.cta a{color:var(--primary);text-decoration:none}
+.footlinks{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.footlinks a{color:var(--primary);text-decoration:none}
+@media (max-width:760px){h1{font-size:26px}h2{font-size:19px}.wrap{padding:26px 18px 60px}.topbar a{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}table{font-size:12.5px}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://prompt.arvea.cn/ai-vs-teleprompter#article",
+      "headline": "AI 提词和传统提词器的区别（含对比表）",
+      "description": "传统提词器解决「字看得清」，AI 提词解决「知道你在念哪一句」。六个维度对比、各自适用场景、AI 提词的真实边界（逐字高亮、意译、双人抢话），以及试用时的判断标准。",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "author": { "@type": "Organization", "name": "Arvea" },
+      "publisher": { "@type": "Organization", "name": "Arvea", "logo": { "@type": "ImageObject", "url": "https://prompt.arvea.cn/assets/logo-mark-v3.svg" } },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://prompt.arvea.cn/ai-vs-teleprompter" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://prompt.arvea.cn/ai-vs-teleprompter#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        { "@type": "Question", "name": "AI 提词能完全替代人工翻页吗？", "acceptedAnswer": { "@type": "Answer", "text": "大多数场景可以。但在强噪音、多人抢话、频繁意译的情况下仍会短暂失准，建议保留手动切块（方向键）作为兜底。" } },
+        { "@type": "Question", "name": "AI 提词需要联网吗？", "acceptedAnswer": { "@type": "Answer", "text": "取决于引擎。云端流式识别需要联网且延迟最低；浏览器识别受网络影响；本地离线模型不需要联网但更慢。" } },
+        { "@type": "Question", "name": "AI 提词会不会把脚本传到服务器？", "acceptedAnswer": { "@type": "Answer", "text": "看实现。我们只在勾选「AI 智能整理」时才把文字发给模型用于分段与标题；语音识别默认只在你说人声时才建立云端连接。" } }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://prompt.arvea.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://prompt.arvea.cn/about" },
+        { "@type": "ListItem", "position": 3, "name": "AI 提词和传统提词器的区别", "item": "https://prompt.arvea.cn/ai-vs-teleprompter" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <span class="name">Arvea</span><span class="sub">提词工作台</span>
+  <span class="sp"><a href="index.html">首页</a><a href="studio.html">开始制作</a></span>
+</div>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">AI 提词和传统提词器的区别</span></nav>
+
+  <h1>AI 提词和传统提词器的区别（含对比表）</h1>
+  <p class="lede">一句话概括：传统提词器是显示工具，AI 提词是对位工具。但 AI 也不是万能的，这一页把边界一并说清。</p>
+
+  <h2>一句话结论</h2>
+  <p>传统提词器解决的是「字看得清」，AI 提词解决的是「知道你在念哪一句」。前者是显示工具，后者是<strong>对位工具</strong>——它把你的声音和脚本对齐，然后决定高亮停在哪里、什么时候切下一段。</p>
+
+  <h2>对比表</h2>
+  <table>
+    <thead><tr><th style="width:20%">维度</th><th>传统提词器</th><th>AI 提词（语音对齐）</th></tr></thead>
+    <tbody>
+      <tr><td>滚动方式</td><td>匀速滚 / 手动拖 / 遥控器</td><td>跟着你的声音走，念到哪停在哪</td></tr>
+      <tr><td>脱稿</td><td>滚过头就找不到位置</td><td>停在原地等你回到脚本</td></tr>
+      <tr><td>跨段</td><td>需要手动切块</td><td>念到下一块内容会自动跳过去</td></tr>
+      <tr><td>中控配合</td><td>另外记在本子上</td><td>动作挂到对应那句台词下面</td></tr>
+      <tr><td>成本</td><td>硬件或 App 一次性买断</td><td>网页版，核心功能免费</td></tr>
+      <tr><td>依赖</td><td>无（纯显示）</td><td>需要麦克风；云端识别需联网</td></tr>
+    </tbody>
+  </table>
+
+  <h2>什么时候传统提词器更合适</h2>
+  <ul>
+    <li>录播、口播视频：一次成片，不需要实时对位；</li>
+    <li>环境噪音大且无法用耳返：语音识别容易被干扰；</li>
+    <li>完全离线且机器性能弱：本地大模型识别跑不动。</li>
+  </ul>
+
+  <h2>什么时候 AI 提词明显更值</h2>
+  <ul>
+    <li><b>直播</b>：随时被评论区打断，回头必须马上找到位置；</li>
+    <li><b>中控协同</b>：需要「说到某句就弹链接/贴资质」的精确时机；</li>
+    <li><b>多场复用</b>：脚本结构固定，AI 能自动分段、起标题，省掉手工整理。</li>
+  </ul>
+
+  <h2>AI 提词的真实边界（别被宣传骗）</h2>
+  <table>
+    <thead><tr><th style="width:26%">能力</th><th>实际情况</th></tr></thead>
+    <tbody>
+      <tr><td>逐字高亮</td><td>能用，但受识别延迟影响；云端流式约 0.5 秒刷新，离线模型更慢</td></tr>
+      <tr><td>意译/换说法</td><td>字面对齐为主，完全改写的句子需要额外的 AI 兜底才能对上</td></tr>
+      <tr><td>双人抢话</td><td>会短暂混乱，靠「同说话人优先」等规则缓解，不是 100% 准确</td></tr>
+      <tr><td>完全静音环境外</td><td>嘈杂环境下识别质量下降，建议用领夹麦或耳返</td></tr>
+    </tbody>
+  </table>
+  <div class="note">判断一个 AI 提词工具好不好，不看它宣传的「准确率」，看两件事：<strong>脱稿 30 秒后能不能原地接上</strong>、<strong>跨板块跳转要不要手动</strong>。</div>
+
+  <h2>我们怎么做的（可作为选型参考）</h2>
+  <ul>
+    <li>识别走三层：云端流式（讯飞实时转写）→ 浏览器识别 → 本地离线模型，任一层不可用自动降级；</li>
+    <li>对齐用「字符流 + 2/3-gram 倒排」，远距离跳转要两帧一致才接受，避免听岔乱跳；</li>
+    <li>识别只在你说话时才建立云端连接，静音 25 秒自动断开，不浪费额度。</li>
+  </ul>
+
+  <div class="cta">
+    <b>想直接对比</b>
+    打开 <a href="studio.html">Arvea 提词工作台</a>，导入一份 docx，点「跟读」念两句——脱稿、回头、跨段三种情况各试一次，比看十篇评测更直观。
+  </div>
+
+  <div class="footlinks">
+    相关内容：<a href="how-to-choose.html">直播提词器怎么选</a> · <a href="script-template.html">直播脚本模板</a> · <a href="about.html">它是什么、适合谁用</a>
+  </div>
+  <p style="margin-top:22px;font-size:12px;color:#9aa0a6">内容更新于 2026-11-30</p>
+</div>
+
+<script>
+document.body.classList.add("ready");
+document.querySelectorAll('a[href$=".html"]').forEach(a => {
+  a.addEventListener("click", e => {
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    e.preventDefault();
+    document.body.classList.remove("ready"); document.body.classList.add("leaving");
+    setTimeout(()=> location.href = href, 200);
+  });
+});
+</script>
+</body>
+</html>

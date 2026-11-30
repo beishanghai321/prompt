@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>直播提词器怎么选：5 个维度 + 避坑清单 | Arvea</title>
+<meta name="description" content="选直播提词器先分清「显示工具」还是「对位工具」。五个评估维度（脚本导入、分段计时、跟读稳健性、中控协同、数据隐私）、常见宣传话术的追问清单、三种场景选型建议，附 5 分钟试用流程。" />
+<meta name="keywords" content="直播提词器,提词器怎么选,提词软件,提词工具对比" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/how-to-choose" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="直播提词器怎么选：5 个维度 + 避坑清单" />
+<meta property="og:description" content="五个维度、五句要追问的话，以及 5 分钟自测流程。" />
+<meta property="og:url" content="https://prompt.arvea.cn/how-to-choose" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<link rel="icon" href="assets/logo-mark-v3.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Regular.woff2") format("woff2")}
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:600 900;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Semibold.woff2") format("woff2")}
+:root{--ink:#1d1d1f;--ink-2:#3a3a3c;--muted:#6e6e73;--line:#e6e6eb;--primary:#0066cc;--font:"Arvea Text",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.75;opacity:0;transition:opacity .24s ease}
+body.ready{opacity:1}body.leaving{opacity:0}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:54px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+.topbar .name{font-weight:600}.topbar .sub{color:var(--muted);font-size:13px}
+.topbar .sp{margin-left:auto;display:flex;gap:18px;font-size:13px}
+.topbar a{color:var(--ink-2);text-decoration:none}.topbar a:hover{color:var(--primary)}
+.wrap{max-width:760px;margin:0 auto;padding:40px 24px 80px}
+.crumbs{margin:0 0 22px;font-size:12.5px;color:var(--muted);display:flex;gap:8px}
+.crumbs a{color:var(--primary);text-decoration:none}
+h1{font-size:34px;line-height:1.28;letter-spacing:-.02em;font-weight:600;margin-bottom:14px}
+.lede{font-size:15px;color:var(--muted);margin-bottom:26px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:38px 0 12px}
+h3{font-size:16.5px;font-weight:600;margin:24px 0 8px}
+p{margin:10px 0;font-size:15px;color:var(--ink-2)}
+ul,ol{margin:10px 0 10px 22px;color:var(--ink-2);font-size:15px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f7f9fc;font-weight:600}
+code{background:#f3f5f8;border-radius:5px;padding:1.5px 5px;font-size:13px}
+pre{background:#0f1828;color:#e6edf6;border-radius:12px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.7;margin:14px 0}
+pre code{background:none;color:inherit;padding:0}
+blockquote{border-left:3px solid #cfe0f4;background:#f7fbff;padding:10px 14px;margin:14px 0;color:var(--ink-2);font-size:14px}
+.note{background:#fbfaf5;border:1px solid #f0ead6;border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);margin:16px 0}
+.cta{margin:34px 0 10px;padding:18px 20px;border:1px solid #cfe2f6;background:#f6faff;border-radius:14px}
+.cta b{display:block;margin-bottom:6px}
+.cta a{color:var(--primary);text-decoration:none}
+.footlinks{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.footlinks a{color:var(--primary);text-decoration:none}
+@media (max-width:760px){h1{font-size:26px}h2{font-size:19px}.wrap{padding:26px 18px 60px}.topbar a{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}table{font-size:12.5px}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://prompt.arvea.cn/how-to-choose#article",
+      "headline": "直播提词器怎么选：5 个维度 + 避坑清单",
+      "description": "选直播提词器先分清「显示工具」还是「对位工具」。五个评估维度（脚本导入、分段计时、跟读稳健性、中控协同、数据隐私）、常见宣传话术的追问清单、三种场景选型建议，附 5 分钟试用流程。",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "author": { "@type": "Organization", "name": "Arvea" },
+      "publisher": { "@type": "Organization", "name": "Arvea", "logo": { "@type": "ImageObject", "url": "https://prompt.arvea.cn/assets/logo-mark-v3.svg" } },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://prompt.arvea.cn/how-to-choose" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://prompt.arvea.cn/how-to-choose#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        { "@type": "Question", "name": "免费提词器和付费版差在哪？", "acceptedAnswer": { "@type": "Answer", "text": "主要差在识别额度与会话稳定性：云端语音识别有按小时计费的成本，免费版通常限制额度或走更慢的本地引擎。" } },
+        { "@type": "Question", "name": "手机能用吗？", "acceptedAnswer": { "@type": "Answer", "text": "能打开网页，但直播提词通常用中控电脑。手机屏幕小、切块操作不便，适合临时看稿。" } },
+        { "@type": "Question", "name": "需要装软件吗？", "acceptedAnswer": { "@type": "Answer", "text": "网页版不需要安装，打开链接即可；本地离线模型首次需下载约 40MB 并缓存到浏览器。" } }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://prompt.arvea.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://prompt.arvea.cn/about" },
+        { "@type": "ListItem", "position": 3, "name": "直播提词器怎么选", "item": "https://prompt.arvea.cn/how-to-choose" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <span class="name">Arvea</span><span class="sub">提词工作台</span>
+  <span class="sp"><a href="index.html">首页</a><a href="studio.html">开始制作</a></span>
+</div>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">直播提词器怎么选</span></nav>
+
+  <h1>直播提词器怎么选：5 个维度 + 避坑清单</h1>
+  <p class="lede">选错品类，后面怎么挑都是错的。这一页把选择标准拆成可验证的五条，并给出试用时该做的五个动作。</p>
+
+  <h2>先明确一件事：你在选「显示工具」还是「对位工具」</h2>
+  <p>市面上叫「提词器」的东西其实是两类：一类只负责把字放大滚动（手机 App、硬件提词器），一类能判断你念到哪（语音对齐）。<strong>选错品类，后面怎么挑都是错的。</strong></p>
+
+  <h2>五个评估维度</h2>
+  <h3>1. 脚本导入方式</h3>
+  <p>能不能直接吃 <code>.docx</code>？要不要手工拆行？这一步决定你每场直播前要花 10 分钟还是 1 分钟。支持 docx 直接解析、自动分板块、自动标说话人的，优先级最高。</p>
+  <h3>2. 分段与计时能力</h3>
+  <p>好的提词器应该认得「环节1：暖场（0—5分钟）」这种结构，为每块独立倒计时。只有「整篇滚动条」的工具，等于把节奏控制交回给你自己。</p>
+  <h3>3. 语音跟读的稳健性</h3>
+  <p>看三点：脱稿后能不能原地待命、跨板块要不要手动、识别走云端还是本地。宣传页不会写这些，<strong>一定要自己用真实脚本试 5 分钟</strong>。</p>
+  <h3>4. 中控协同</h3>
+  <p>能不能把「发红包/弹链接/贴资质」挂到具体台词上？这一条对中控独立操作的场次是刚需；对单人主播则可有可无。</p>
+  <h3>5. 数据与隐私</h3>
+  <p>脚本会不会上传？AI 功能是默认关闭还是默认开启？有没有明确说明哪些内容会发给第三方模型？</p>
+
+  <h2>避坑清单</h2>
+  <table>
+    <thead><tr><th style="width:42%">看到这样的说法</th><th>要多问一句</th></tr></thead>
+    <tbody>
+      <tr><td>「识别准确率 99%」</td><td>是在什么噪音环境、什么口音下标定的？直播现场能用吗？</td></tr>
+      <tr><td>「永久免费」</td><td>云端识别有成本，免费额度和限流是多少？超了怎么办？</td></tr>
+      <tr><td>「支持所有格式」</td><td>能不能直接拖 docx？还是要先转 txt？</td></tr>
+      <tr><td>「AI 自动生成脚本」</td><td>生成的是话术建议还是能直接播的提词？二者差别很大。</td></tr>
+      <tr><td>「无需联网」</td><td>离线模型多大、延迟多少秒？很多离线方案延迟 3 秒以上，跟读体验打折。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>三种典型场景的选型建议</h2>
+  <table>
+    <thead><tr><th style="width:26%">场景</th><th>优先级</th></tr></thead>
+    <tbody>
+      <tr><td>单人带货、每天播</td><td>docx 直读 + 板块计时 + 稳定跟读，中控协同可后置</td></tr>
+      <tr><td>主播 + 中控两人</td><td>中控配合必须能落到台词；脚本格式要支持说话人标记</td></tr>
+      <tr><td>健康/合规类口播</td><td>加一条：能不能把「不能替代药物」这类提示固定挂在屏幕上</td></tr>
+    </tbody>
+  </table>
+
+  <h2>试用时的 5 分钟自测流程</h2>
+  <ol>
+    <li>拿一份你真实的 45 分钟脚本，不要用演示稿；</li>
+    <li>导入，看板块数、句数、说话人是否都对；</li>
+    <li>念前 5 句，看高亮跟不跟得上（正常应在 1 秒内动）；</li>
+    <li>故意跳到第 3 个板块中间念一句，看能不能一次跳过去；</li>
+    <li>关掉麦克风念 20 秒再打开，看能不能自动接上。</li>
+  </ol>
+  <p>这五步里只要有两步不顺，换工具比调参数更省时间。</p>
+
+  <div class="cta">
+    <b>按上面五步，直接测我们</b>
+    <a href="studio.html">Arvea 提词工作台</a> 支持 docx 直接导入、板块倒计时、三层识别降级、中控动作落位——用你的真实脚本试一遍最快。
+  </div>
+
+  <div class="footlinks">
+    相关内容：<a href="ai-vs-teleprompter.html">AI 提词和传统提词器的区别</a> · <a href="script-template.html">直播脚本模板</a> · <a href="guide.html">脚本格式说明</a>
+  </div>
+  <p style="margin-top:22px;font-size:12px;color:#9aa0a6">内容更新于 2026-11-30</p>
+</div>
+
+<script>
+document.body.classList.add("ready");
+document.querySelectorAll('a[href$=".html"]').forEach(a => {
+  a.addEventListener("click", e => {
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    e.preventDefault();
+    document.body.classList.remove("ready"); document.body.classList.add("leaving");
+    setTimeout(()=> location.href = href, 200);
+  });
+});
+</script>
+</body>
+</html>

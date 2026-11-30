@@ -68,6 +68,10 @@ A：站点账号可不限次数；访客身份仅可体验一次（按 IP 记账
 - 使用说明（脚本格式、AI、跟读、常见问题）：https://prompt.arvea.cn/guide
 - 直播脚本模板（五段式，含可复制样例）：https://prompt.arvea.cn/script-template
 - 中控提词怎么做（分工、时机、12 个失误）：https://prompt.arvea.cn/control-room
+- 双人直播怎么分工（主播/助播/中控衔接）：https://prompt.arvea.cn/two-host
+- AI 提词和传统提词器的区别（含对比表）：https://prompt.arvea.cn/ai-vs-teleprompter
+- 直播提词器怎么选（5 维度 + 避坑）：https://prompt.arvea.cn/how-to-choose
+- docx 脚本格式规范（可直接转提词）：https://prompt.arvea.cn/docx-format
 
 ## 联系
 
