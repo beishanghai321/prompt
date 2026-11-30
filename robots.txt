@@ -1,0 +1,22 @@
+# Arvea 直播提词工作台
+User-agent: *
+Allow: /
+
+# 工具页与接口不索引
+Disallow: /studio
+Disallow: /api/
+Disallow: /demo
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://prompt.arvea.cn/sitemap.xml

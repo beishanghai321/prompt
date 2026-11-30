@@ -1,0 +1,14 @@
+{
+  "name": "Arvea 直播提词工作台",
+  "short_name": "Arvea 提词",
+  "description": "把 Word 直播脚本转成一句一行、按板块计时的中控提词屏。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/assets/logo-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

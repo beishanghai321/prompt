@@ -3,7 +3,26 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Arvea · 使用说明</title>
+<title>直播提词使用说明：脚本格式、AI 智能整理、语音跟读 | Arvea 提词工作台</title>
+<meta name="description" content="直播脚本怎么写才能转成提词屏：板块标题三种写法、说话人标记、一行一段、中控配合写法；导入后的标题规则、AI 智能整理（自动分段/自动标题/中控落位）、全文与分块视图、双击改台词、语音跟读与麦克风检测。" />
+<meta name="keywords" content="直播脚本格式,提词脚本怎么写,中控配合,AI 智能整理,语音跟读,提词器使用说明" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/guide" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="直播提词使用说明：脚本格式、AI 智能整理、语音跟读" />
+<meta property="og:description" content="脚本怎么写、导入后会发生什么、AI 智能整理与语音跟读怎么用，一篇讲清。" />
+<meta property="og:url" content="https://prompt.arvea.cn/guide" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.png" />
+<link rel="preload" href="assets/fonts/SFProPingFangSC-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="assets/logo-mark.svg" />
 <style>
 @font-face{font-family:"Arvea Text";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Regular.woff2") format("woff2")}
@@ -106,7 +125,77 @@
 
   @media (prefers-reduced-motion: reduce){ body{transition:none} }
 </style>
-</head>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "@id": "https://prompt.arvea.cn/guide#howto",
+      "name": "如何把直播脚本变成提词屏",
+      "description": "用 Arvea 直播提词工作台，把 Word 直播脚本转成一句一行、按板块计时的中控提词屏。",
+      "totalTime": "PT3M",
+      "inLanguage": "zh-CN",
+      "supply": [
+        { "@type": "HowToSupply", "name": "直播脚本（.docx 或纯文本）" }
+      ],
+      "tool": [
+        { "@type": "HowToTool", "name": "Chrome / Edge 等现代浏览器" },
+        { "@type": "HowToTool", "name": "Arvea 直播提词工作台" }
+      ],
+      "step": [
+        { "@type": "HowToStep", "position": 1, "name": "拖进脚本", "text": "打开工作台，把 .docx 脚本拖进左侧区域，或把文字直接粘到右侧输入框。", "url": "https://prompt.arvea.cn/guide" },
+        { "@type": "HowToStep", "position": 2, "name": "确认解析", "text": "核对解析结果的板块数、句数、说话人与标题；标题由 AI 生成或取文档首行。", "url": "https://prompt.arvea.cn/guide" },
+        { "@type": "HowToStep", "position": 3, "name": "进入提词", "text": "点「进入提词」，默认全文显示；按空格开始计时，需要跟读时点「跟读」。", "url": "https://prompt.arvea.cn/guide" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://prompt.arvea.cn/guide#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "提示「没解析到台词」怎么办？",
+          "acceptedAnswer": { "@type": "Answer", "text": "先看台词有没有标说话人：每段前用【名字】或「名字：」。板块标题写错也能转，只是整篇会合成一个板块。" }
+        },
+        {
+          "@type": "Question",
+          "name": "打不开 docx 或没有反应？",
+          "acceptedAnswer": { "@type": "Answer", "text": "只支持 .docx；老式 .doc 请先在 Word 里另存为 docx。文件在本机浏览器内解析，不上传服务器。" }
+        },
+        {
+          "@type": "Question",
+          "name": "生成的标题不是我想要的？",
+          "acceptedAnswer": { "@type": "Answer", "text": "勾选「AI 智能整理」时标题由 AI 读取台词生成；未勾选则取文档第一行。两种情况都可以在标题框里直接改，改完以你的为准。" }
+        },
+        {
+          "@type": "Question",
+          "name": "提词里一行太长怎么切短？",
+          "acceptedAnswer": { "@type": "Answer", "text": "把工作台的「每行最多字数」从默认 52 调到 30—40，切分更细；调大则句子更完整。" }
+        },
+        {
+          "@type": "Question",
+          "name": "AI 智能整理没有反应？",
+          "acceptedAnswer": { "@type": "Answer", "text": "站点未配置 DeepSeek 密钥时会自动退回本地规则，功能照常但不会自动分段与自动起标题。" }
+        },
+        {
+          "@type": "Question",
+          "name": "语音跟读不灵敏怎么排查？",
+          "acceptedAnswer": { "@type": "Answer", "text": "确认浏览器是 Chrome 或 Edge、麦克风已授权，并在跟读面板点「检测」看电平是否跳动；检测完即释放麦克风，避免占用影响识别。" }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://prompt.arvea.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "使用说明", "item": "https://prompt.arvea.cn/guide" }
+      ]
+    }
+  ]
+}
+</script></head>
 <body>
 
 <div class="topbar">
@@ -255,7 +344,7 @@
     <li><b>浏览器</b>：Chrome / Edge。默认走浏览器自带识别（受网络影响）。</li>
   </ul>
 
-  <h2>五、常见问题</h2>
+  <h2 id="faq">五、常见问题</h2>
   <h3>提示「没解析到台词」</h3>
   <p>先看台词有没有标说话人（<code>【名字】</code> 或 <code>名字：</code>）。板块标题写错也能转，只是整篇会合成一块。</p>
   <h3>打不开 docx / 没反应</h3>

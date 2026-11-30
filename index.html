@@ -3,7 +3,31 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Arvea · 直播提词工作台</title>
+<title>Arvea 直播提词工作台 · Word 脚本一键变提词屏，AI 自动分段</title>
+<meta name="description" content="把 Word 直播脚本拖进浏览器，自动拆成「一句一行、标明谁在说」的中控提词屏：按板块倒计时、中控配合落到对应台词、AI 智能整理自动分段与起标题、语音跟读开口即定位。本地解析，不上传脚本。" />
+<meta name="keywords" content="直播提词,提词器,中控提词,直播脚本,提词工作台,AI 提词,语音跟读,docx 转提词,直播话术,带货脚本" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="Arvea 直播提词工作台 · 让每一句话，都在该说的时候出现" />
+<meta property="og:description" content="Word 脚本一键变提词屏：自动分板块、标明说话人、按板块计时；AI 智能整理自动分段起标题，中控动作排到该执行的那一句；语音跟读开口即定位。本地解析，脚本不上传。" />
+<meta property="og:url" content="https://prompt.arvea.cn/" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Arvea 直播提词工作台：让每一句话，都在该说的时候出现" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Arvea 直播提词工作台 · 让每一句话，都在该说的时候出现" />
+<meta name="twitter:description" content="Word 脚本一键变提词屏：自动分板块、标明说话人、按板块计时；AI 自动分段起标题，中控动作排到该执行的那一句；语音跟读开口即定位。" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.png" />
+<link rel="preload" href="assets/fonts/SFProPingFangSC-Semibold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/SFProPingFangSC-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="apple-touch-icon" href="assets/logo-mark.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="assets/logo-mark.svg" />
 <style>
 @font-face{font-family:"Arvea Text";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Regular.woff2") format("woff2")}
@@ -101,6 +125,21 @@
     font-size:13px;font-family:var(--font);cursor:pointer;
   }
   .logincancel:hover{color:var(--ink)}
+  /* ---------- SEO / AEO 正文区 ---------- */
+  .seo-block{max-width:980px;margin:56px auto 0;padding:0 24px;text-align:left}
+  .seo-block h2{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:34px 0 10px;color:var(--ink)}
+  .seo-block h2:first-child{margin-top:0}
+  .seo-block p{font-size:14.5px;line-height:1.8;color:var(--ink-80)}
+  .defs{margin:6px 0 0;display:flex;flex-direction:column;gap:10px}
+  .defs div{display:flex;gap:12px;align-items:baseline}
+  .defs dt{flex:0 0 84px;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .defs dd{margin:0;font-size:13.5px;line-height:1.7;color:var(--muted)}
+  .qa{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .qa li{font-size:13.5px;line-height:1.75;color:var(--muted)}
+  .qa b{color:var(--ink);font-weight:600}
+  .seo-links{margin-top:22px;font-size:13px;color:var(--muted)}
+  .seo-links a{color:var(--primary);text-decoration:none;border-bottom:1px solid rgba(0,102,204,.25)}
+  .seo-links a:hover{border-bottom-color:var(--primary)}
   /* ---------- 顶栏 ---------- */
   .topbar{
     position:sticky;top:0;z-index:5;
@@ -223,7 +262,56 @@
     body.leaving{transition:none}
   }
 </style>
-</head>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://prompt.arvea.cn/#org",
+      "name": "Arvea",
+      "url": "https://prompt.arvea.cn/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://prompt.arvea.cn/assets/logo-mark.svg"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://prompt.arvea.cn/#website",
+      "url": "https://prompt.arvea.cn/",
+      "name": "Arvea 直播提词工作台",
+      "inLanguage": "zh-CN",
+      "publisher": { "@id": "https://prompt.arvea.cn/#org" },
+      "description": "把 Word 直播脚本转成中控提词屏的在线工具：自动分板块、标明说话人、按板块计时，支持 AI 智能整理与语音跟读。"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://prompt.arvea.cn/#app",
+      "name": "Arvea 直播提词工作台",
+      "url": "https://prompt.arvea.cn/",
+      "applicationCategory": "BusinessApplication",
+      "applicationSubCategory": "提词器 / 直播工具",
+      "operatingSystem": "Web（Chrome、Edge、Safari 等现代浏览器）",
+      "browserRequirements": "需要支持 fetch、Web Worker 的现代浏览器",
+      "inLanguage": "zh-CN",
+      "isAccessibleForFree": true,
+      "description": "导入 docx 脚本，自动拆分为一句一行的提词；按板块倒计时、显示中控配合动作、AI 智能整理分段与标题、语音跟读高亮跟读。",
+      "featureList": [
+        "docx 脚本拖拽导入，本地解析",
+        "按环节/时间轴自动分板块并计时",
+        "识别说话人，一句一行，关键数字加粗",
+        "中控配合动作指派到对应台词",
+        "AI 智能整理：无标题脚本自动分段、自动起标题",
+        "语音跟读：念到哪高亮到哪，跨板块自动跟随",
+        "全文 / 分块两种显示模式，可编辑板块边界"
+      ],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+      "publisher": { "@id": "https://prompt.arvea.cn/#org" }
+    }
+  ]
+}
+</script></head>
 <body>
 
 <div class="bg" aria-hidden="true">
@@ -243,7 +331,7 @@
   </span>
 </div>
 
-<main>
+<main role="main" aria-label="Arvea 直播提词工作台介绍">
   <div class="eyebrow"><i></i>LIVE · 直播提词</div>
 
   <div class="logo-wrap" id="logoWrap"><img class="logo" src="assets/logo-mark.svg" alt="Arvea" id="logo" /></div>
@@ -309,6 +397,26 @@
     </form>
   </div>
 </div>
+<section class="seo-block" aria-labelledby="what-it-is">
+  <h2 id="what-it-is">Arvea 直播提词工作台是什么</h2>
+  <p>它是一个跑在浏览器里的<strong>直播提词工具</strong>：把写好的 Word 直播脚本（.docx）变成投在中控屏上的提词——<strong>一句一行、标明谁在说、按板块倒计时</strong>。脚本在本机解析，不上传服务器；需要时再打开「AI 智能整理」，由 AI 自动分段、自动起标题，并把「中控配合」动作排到该执行的那一句台词下面。</p>
+
+  <h2>适合谁用</h2>
+  <dl class="defs">
+    <div><dt>直播中控</dt><dd>需要一眼看到"现在该执行哪个动作"：发红包、弹链接、贴资质特写、切下一板块。</dd></div>
+    <div><dt>主播 / 助播</dt><dd>需要大字、分行、按板块控时的提词，念到哪高亮到哪，不必找句子。</dd></div>
+    <div><dt>脚本撰写</dt><dd>把 already 写好的话术脚本直接变成可播的提词，不用再手工切行。</dd></div>
+  </dl>
+
+  <h2>常见问题速答</h2>
+  <ul class="qa">
+    <li><b>脚本会上传吗？</b>不会。docx 在浏览器内解析；只有勾选「AI 智能整理」时才把文字发给 AI 用于分段与标题，可随时取消。</li>
+    <li><b>支持什么格式？</b>支持 .docx；老式 .doc 请先另存为 docx。也可以直接粘贴文字。</li>
+    <li><b>跟读要什么环境？</b>Chrome 或 Edge，允许麦克风即可；也可下载约 40MB 的本地模型，断网也能跟读。</li>
+    <li><b>要钱吗？</b>核心功能免费，本地解析不消耗任何额度。</li>
+  </ul>
+  <p class="seo-links">延伸阅读：<a href="guide.html">直播脚本怎么写才能转成提词屏（完整格式说明）</a> · <a href="guide.html#faq">更多常见问题</a></p>
+</section>
 <footer>Arvea · 直播提词工作台</footer>
 
 <script>
