@@ -519,6 +519,13 @@ html.auth-pending{background:#fff}
   .cues li.start{padding-top:14px;border-top:1px solid #eeeef2;margin-top:2px}
   .cues li.start:first-child{border-top:0;padding-top:0}
   .cues li .line{display:flex;gap:12px;align-items:flex-start;line-height:1.5}
+  /* 全文视图：说话人列固定宽度，正文左边缘永远对齐，长标签用省略号收口 */
+  /* 全文视图：说话人列用网格固定，正文左边缘恒定，长标签省略号收口 */
+  .cues li.allcue .line{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:12px;align-items:start}
+  .cues li.allcue .line > span:not(.say){
+    min-width:0;max-width:5.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .cues li.allcue .line > span.spk-empty{height:0;visibility:hidden}
   .cues li .line + .line{margin-top:2px}
 
   .sp{
@@ -818,7 +825,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1512";
+      window.__BUILD = "1130-1517";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -1511,10 +1518,20 @@ function renderAll(){
   let gi = 0;
   BLOCKS.forEach((b, bi0) => {
     parts.push(`<li class="blkhead" data-bi="${bi0}"><span class="no">${b.no}</span><b>${esc(b.name)}</b><em>${esc(b.win || "")}</em></li>`);
+    const blockHasSpeaker = b.cues.some(c => {
+      const pr = SP[c[0]] || ["", ""];
+      const tx = String(pr[0] || "");
+      return !!tx && !/[|｜]/.test(tx) && tx !== String(b.name || "");
+    });
     b.cues.forEach((c, ci) => {
       const sp = c[0], t = c[1];
       const pair = SP[sp] || ["", ""];
-      const badge = pair[0] ? `<span class="${pair[1]}">${esc(pair[0])}</span>` : "";
+      // 若「说话人」其实是「时间 | 板块名」这种整块重复的信息，就不再逐行显示（板块标题已给出）
+      const spkText = String(pair[0] || "");
+      const isBlockMeta = /[|｜]/.test(spkText) || spkText === String(b.name || "");
+      const badge = (!isBlockMeta && pair[0])
+        ? `<span class="${pair[1]}" title="${esc(spkText)}">${esc(pair[0])}</span>`
+        : `<span class="spk-empty"></span>`;   // 统一占位，保证正文左边缘恒定
       const html = boldOn ? emphasize(esc(t)) : esc(t);
       parts.push(`<li class="start allcue" data-gi="${gi}" data-bi="${bi0}" data-ci="${ci}"><div class="line">${badge}<span class="say">${html}</span></div></li>`);
       gi++;
