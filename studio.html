@@ -765,28 +765,28 @@ html.auth-pending{background:#fff}
   .flash{position:fixed;inset:0;pointer-events:none;display:none;box-shadow:inset 0 0 0 3px rgba(215,0,21,.35)}
   .flash.on{display:block;animation:soft 1.6s ease-in-out infinite}
   @keyframes soft{50%{opacity:.35}}
-  /* ---------- 跟读：麦克风监听 ---------- */
+  /* ---------- 跟读：麦克风监听（内嵌侧栏） ---------- */
   .micpanel{
-    position:fixed;right:22px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:48;
-    width:250px;background:rgba(255,255,255,.96);border:1px solid #e3e8ef;border-radius:14px;
-    box-shadow:0 12px 34px rgba(16,32,56,.14);overflow:hidden;
-    -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
+    margin:10px 12px 4px;border:1px solid #e8ebf0;border-radius:12px;
+    background:#fbfcfd;overflow:hidden;flex:0 0 auto;padding-bottom:8px;
   }
   .micpanel[hidden]{display:none}
   .michead{
-    display:flex;align-items:center;gap:7px;height:26px;padding:0 8px 0 10px;
-    background:#f5f7fa;border-bottom:1px solid #eceff4;font-size:11.5px;color:#6e6e73;
+    display:flex;align-items:center;gap:6px;height:24px;padding:0 6px 0 9px;
+    background:#f3f6f9;border-bottom:1px solid #eceff4;font-size:11px;color:#6e6e73;
   }
-  .michead .mdot{width:7px;height:7px;border-radius:50%;background:#c7c7cc;flex:0 0 auto}
-  .micpanel.live .michead .mdot{background:#34c759;box-shadow:0 0 0 3px rgba(52,199,89,.18)}
-  .michead button{margin-left:auto;border:0;background:none;font-size:14px;line-height:1;color:#b6bcc4;cursor:pointer;padding:0 2px}
-  .micbar{height:6px;background:#eef1f5;margin:10px 10px 6px;border-radius:99px;overflow:hidden}
+  .michead .mdot{width:6px;height:6px;border-radius:50%;background:#c7c7cc;flex:0 0 auto}
+  .micpanel.live .michead .mdot{background:#34c759;box-shadow:0 0 0 3px rgba(52,199,89,.16)}
+  .michead button{margin-left:auto;border:0;background:none;font-size:13px;line-height:1;color:#b6bcc4;cursor:pointer;padding:0 2px}
+  .michead button:hover{color:#1d1d1f}
+  .micbar{height:5px;background:#eef1f5;margin:8px 8px 5px;border-radius:99px;overflow:hidden}
   .micbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#34c759,#8fd14f 60%,#ffcc00);transition:width .08s linear}
-  .microws{padding:0 10px 10px;display:flex;flex-direction:column;gap:3px;font-size:11px;color:#6e6e73}
-  .microws div{display:flex;gap:6px;align-items:baseline}
-  .microws span{width:46px;flex:0 0 auto;color:#9aa0a6}
-  .microws b{font-weight:500;color:#1d1d1f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-</style>
+  .microws{padding:0 8px;display:flex;flex-direction:column;gap:2px;font-size:10.5px;color:#6e6e73}
+  .microws div{display:flex;gap:5px;align-items:baseline;min-width:0}
+  .microws span{width:26px;flex:0 0 auto;color:#9aa0a6}
+  .microws b{font-weight:500;color:#3a3a3c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rail.collapsed .micpanel{display:none}
+  </style>
 <script>
 /* ---------- 会话守卫：先藏住页面，验证通过才显示 ---------- */
 (function(){
@@ -820,7 +820,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1101";
+      window.__BUILD = "1130-1105";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -969,6 +969,17 @@ html.auth-pending{background:#fff}
     <div class="brand" id="brand"><b>提词屏</b></div>
     <div class="tagline" id="tagline">让每一句话，都在该说的时候出现</div>
     <div id="nav"></div>
+    <div class="micpanel" id="micPanel" hidden>
+      <div class="michead"><i class="mdot" id="micDot"></i><span>麦克风</span><button id="micClose" title="收起">×</button></div>
+      <div class="micbar"><i id="micBar"></i></div>
+      <div class="microws">
+        <div><span>引擎</span><b id="micEngine">—</b></div>
+        <div><span>状态</span><b id="micState">未开始</b></div>
+        <div><span>电平</span><b id="micLevel">—</b></div>
+        <div><span>置信</span><b id="micConf">—</b></div>
+        <div><span>听到</span><b id="micHeard">—</b></div>
+      </div>
+    </div>
     <div class="legend">
       <div id="legendSpeakers" style="display:flex;flex-direction:column;gap:7px"></div>
       <div class="hint">滚轮 / ↑↓ 上下滑<br>← → 切板块 ｜ 1—9 直跳<br>空格 计时 ｜ R 归零 ｜ F 全屏<br>- = 调字号 ｜ [ 收起侧栏</div>
@@ -1009,18 +1020,7 @@ html.auth-pending{background:#fff}
   </main>
 </section>
 
-  <!-- 跟读：麦克风监听 -->
-  <div class="micpanel" id="micPanel" hidden>
-    <div class="michead"><i class="mdot" id="micDot"></i><span>麦克风监听</span><button id="micClose" title="收起">×</button></div>
-    <div class="micbar"><i id="micBar"></i></div>
-    <div class="microws">
-      <div><span>引擎</span><b id="micEngine">—</b></div>
-      <div><span>状态</span><b id="micState">未开始</b></div>
-      <div><span>电平</span><b id="micLevel">—</b></div>
-      <div><span>置信</span><b id="micConf">—</b></div>
-      <div><span>最近听到</span><b id="micHeard">—</b></div>
-    </div>
-  </div>  <!-- 给主播的临时提示（可拖动） -->
+  <!-- 给主播的临时提示（可拖动） -->
   <div class="notepanel" id="notePanel" hidden>
     <div class="notehead" id="noteHead">
       <span class="grip" aria-hidden="true"></span>
