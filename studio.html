@@ -193,9 +193,6 @@ html.auth-pending{background:#fff}
   .stat{margin-left:auto;color:var(--ink-3);font-size:clamp(11px,1.45vh,14px);line-height:1.5;text-align:right}
   .stat b{color:var(--ink);font-weight:600}
 
-  .tips{margin-top:22px;color:var(--ink-3);font-size:clamp(11px,1.4vh,13px);line-height:1.9}
-  .tips code{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink-2);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.94em}
-
   /* 导入卡三态：drop / 解析中 / 解析完成 */
   .card.import{position:relative}
   .card.import .pbox,.card.import .dbox{display:none}
@@ -821,7 +818,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1456";
+      window.__BUILD = "1130-1512";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -949,10 +946,7 @@ html.auth-pending{background:#fff}
     <div id="hist"></div>
   </div>
 
-  <div class="tips">
-    板块标题写成 <code>环节1：暖场留人（0—4分钟）</code>；每句用 <code>【说话人】</code> 开头；一行一段；
-    <code>中控配合：</code> 会收进该板块；遇到 <code>四、常见问题</code> 这类附录标题自动停止。
-  </div>
+
  </div>
 </section>
 
