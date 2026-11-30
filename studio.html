@@ -823,7 +823,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1305";
+      window.__BUILD = "1130-1309";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2949,7 +2949,7 @@ function enginePref(){
 }
 function setEnginePref(v){ try{ localStorage.setItem(ENGINE_KEY, v); }catch(_){} }
 
-const CLOUD = { ws:null, ctx:null, stream:null, node:null, ok:false, frames:0, lastText:"", gotResultAt:0, hadResult:false, rotator:0 };
+const CLOUD = { engine:"rtasr", triedIat:false, ws:null, ctx:null, stream:null, node:null, ok:false, frames:0, lastText:"", gotResultAt:0, hadResult:false, rotator:0 };
 
 function engineLabel(kind){
   return kind === "cloud" ? "云端流式" : kind === "browser" ? "浏览器识别" : "本地 whisper";
@@ -2980,8 +2980,9 @@ let cloudStarting = false;
 async function ensureCloudWS(){
   if (CLOUD.ws || cloudStarting) return;
   cloudStarting = true;
+  const wantEngine = CLOUD.engine || "rtasr";
   try{
-    const r = await fetch("/api/asr-token", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ engine: "rtasr" }) });
+    const r = await fetch("/api/asr-token", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ engine: wantEngine }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok || !d.url) throw new Error(d.error || "云端识别不可用");
     openCloudWS(d);
@@ -3019,7 +3020,16 @@ function openCloudWS(d){
   ws.onmessage = ev => {
     let msg; try{ msg = JSON.parse(ev.data); }catch(_){ return; }
     if (msg.action === "error" || (msg.code && String(msg.code) !== "0")){
-      followStatus("云端识别出错：" + (msg.desc || msg.message || msg.code), true);
+      const info = msg.desc || msg.message || String(msg.code);
+      if ((CLOUD.engine || "rtasr") === "rtasr" && !CLOUD.triedIat){
+        CLOUD.triedIat = true; CLOUD.engine = "iat";
+        followStatus("实时转写未开通（" + info + "），改用语音听写…", true);
+        try{ ws.close(); }catch(_){}
+        CLOUD.ws = null;
+        setTimeout(() => { if (FLW.on) ensureCloudWS(); }, 200);
+        return;
+      }
+      followStatus("云端识别出错：" + info, true);
       return;
     }
     if (msg.action !== "result") return;           // started / 心跳等忽略
