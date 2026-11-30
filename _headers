@@ -25,4 +25,5 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.deepseek.com https://hf-mirror.com https://huggingface.co wss://iat-api.xfyun.cn wss://office-api-ast-dx.iflyaisol.com; worker-src 'self' blob:; frame-ancestors 'self'
   Permissions-Policy: camera=(), geolocation=()
