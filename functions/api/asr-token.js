@@ -128,7 +128,18 @@ export async function onRequestPost({ request, env }) {
 
   if (engine === "rtasr") {
     const ts = String(Math.floor(Date.now() / 1000));
-    const signa = await hmacSha1Base64(apiKey, md5(appid + ts));
+    const variant = String((body && body.variant) || "a");
+    let signa;
+    if (variant === "b"){
+      // 变体 B：直接对 appid+ts 做 HMAC（不做 MD5）
+      signa = await hmacSha1Base64(apiKey, appid + ts);
+    } else if (variant === "c"){
+      // 变体 C：以 MD5 作 key、apiKey 作消息
+      signa = await hmacSha1Base64(md5(appid + ts), apiKey);
+    } else {
+      // 变体 A（默认，官方 Java demo 顺序）
+      signa = await hmacSha1Base64(apiKey, md5(appid + ts));
+    }
     const url = `wss://rtasr.xfyun.cn/v1/ws?appid=${encodeURIComponent(appid)}&ts=${ts}&signa=${encodeURIComponent(signa)}`;
     return json({ ok: true, engine, appid, url, expiresIn: 300 }, 200, { "Cache-Control": "no-store" });
   }
