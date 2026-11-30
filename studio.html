@@ -830,7 +830,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1631";
+      window.__BUILD = "1130-1730";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -3841,7 +3841,7 @@ function setGuestAiLeft(n){
 function updateGuestTip(){
   if (!isGuest()) return;
   const left = guestAiLeft();
-  if ($("guestTip")){ $("guestTip").textContent = left > 0 ? "访客模式 · AI 智能整理剩余 1 次" : "访客模式 · AI 已用完，基础功能不受限"; return; }
+  if ($("guestTip")){ $("guestTip").textContent = left > 0 ? ("访客模式 · AI 智能整理今日剩余 " + left + " 次") : "访客模式 · 今日 AI 次数已用完，基础功能不受限"; return; }
   try{
     const tip = document.createElement("div");
     tip.id = "guestTip";
@@ -4038,9 +4038,14 @@ $("btnGen").onclick = async () => {
         AI_MODE = dd.mode || "";
         $("stat").innerHTML = "AI 已规范化格式（" + (dd.mode === "multi" ? "多人脚本" : "单人脚本") + "），原文未改动";
       }else{
-        $("stat").innerHTML = "AI 整理不可用，按原文解析";
+        // 把服务端的具体原因（额度用完 / 太快了 / 未登录）如实显示出来
+        const why = (dd && dd.error) ? String(dd.error) : ("HTTP " + rr.status);
+        $("stat").innerHTML = "AI 整理不可用：" + why + "；已按原文解析";
+        if (rr.status === 403){ setGuestAiLeft(0); updateGuestTip(); }
       }
-    }catch(_){ $("stat").innerHTML = "AI 整理不可用，按原文解析"; }
+    }catch(err){
+      $("stat").innerHTML = "AI 整理不可用，按原文解析";
+    }
   }
 
   const ls = textToLines(text);
