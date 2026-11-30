@@ -160,7 +160,13 @@
   ]
 }
 </script>
-</head>
+<style>
+  /* about 页局部排版 */
+  .wrap dl{margin:10px 0 0}
+  .wrap dt{font-size:14px;font-weight:600;color:var(--ink);margin-top:12px}
+  .wrap dd{margin:3px 0 0;font-size:13.5px;line-height:1.75;color:var(--muted)}
+  .wrap ul li{margin:6px 0}
+</style></head>
 <body>
 
 <div class="topbar">
@@ -224,5 +230,19 @@
   </div>
 </div>
 
+<script>
+/* 页面显现 + 站内链接淡出跳转（与使用说明页一致） */
+document.body.classList.add("ready");
+document.querySelectorAll('a[href$=".html"]').forEach(a => {
+  a.addEventListener("click", e => {
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    e.preventDefault();
+    document.body.classList.remove("ready");
+    document.body.classList.add("leaving");
+    setTimeout(()=> location.href = href, 220);
+  });
+});
+</script>
 </body>
 </html>
