@@ -66,7 +66,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 /** Cloudflare Turnstile 人机验证：未配置 secret 时自动跳过 */
-async function verifyTurnstile(request, env){
+export async function verifyTurnstile(request, env){
   const secret = env && env.TURNSTILE_SECRET;
   if (!secret) return { ok: true, skipped: true };
   const token = request.headers.get("X-Turnstile-Token") || "";
@@ -163,9 +163,7 @@ export async function aiGuard(request, env) {
   // 同一次「AI 智能整理」的后续调用：租期内直接放行，不重复计数、不再验证
   if (data.aiUsed && data.leaseUntil && now < data.leaseUntil) return {};
 
-  // 新一轮使用：先过人机验证（未配置 TURNSTILE_SECRET 时自动跳过）
-  const ts = await verifyTurnstile(request, env);
-  if (!ts.ok) return { deny: json({ ok: false, error: ts.error, needTurnstile: true }, 403) };
+  // 人机验证已在登录 / 访客进入时完成，这里只管配额
 
   // 额度判定：IP 或指纹任一超标就拦（换无痕、清 Cookie、换 IP 都绕不过两条同时满足）
   const blockedIp = qIp.n >= limit;

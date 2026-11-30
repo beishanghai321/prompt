@@ -429,6 +429,7 @@
         <label for="loginPass">密码</label>
         <input id="loginPass" name="password" type="password" autocomplete="current-password" />
       </div>
+      <div id="tsLogin" style="margin:2px 0 12px;min-height:0"></div>
       <div class="loginerr" id="loginErr"></div>
       <button class="loginbtn" id="loginGo" type="submit">登录并开始制作</button>
       <button class="loginbtn ghost" id="loginGuest" type="button">以访客身份进入</button>
@@ -617,6 +618,7 @@ document.querySelectorAll('.topbar a[href$=".html"]').forEach(a => {
   }
 
   function openLogin(){
+    try{ mountTurnstile(); }catch(_){}
     mask.classList.add("on");
     mask.setAttribute("aria-hidden","false");
     err.textContent = "";
@@ -649,14 +651,58 @@ document.querySelectorAll('.topbar a[href$=".html"]').forEach(a => {
   const goWork = document.getElementById("goWork");
   if (goWork) goWork.addEventListener("click", e => gate(e, NEXT));
 
+  /* ---------- 登录人机验证（Turnstile） ---------- */
+  const TS_KEY = "0x4AAAAAAGZbF6D0Dx0KLM4t";
+  let tsToken = "", tsWidget = null, tsReady = null;
+
+  function loadTurnstile(){
+    if (tsReady) return tsReady;
+    tsReady = new Promise((resolve) => {
+      if (window.turnstile) return resolve();
+      const sc = document.createElement("script");
+      sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      sc.async = true;
+      sc.onload = () => resolve();
+      sc.onerror = () => resolve();
+      document.head.appendChild(sc);
+    });
+    return tsReady;
+  }
+
+  async function mountTurnstile(){
+    const box = document.getElementById("tsLogin");
+    if (!box || tsWidget !== null) return;
+    await loadTurnstile();
+    if (!window.turnstile) return;
+    try{
+      tsWidget = window.turnstile.render(box, {
+        sitekey: TS_KEY,
+        theme: "light",
+        size: "flexible",
+        callback: (tok) => { tsToken = tok || ""; },
+        "expired-callback": () => { tsToken = ""; },
+        "error-callback": () => { tsToken = ""; }
+      });
+    }catch(_){}
+  }
+
+  async function turnstileFor(){
+    if (!window.turnstile) return "";
+    if (tsToken) return tsToken;
+    await mountTurnstile();
+    return tsToken;
+  }
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const u = user.value.trim(), p = pass.value;
     if (!u || !p){ err.textContent = "请填写账号和密码"; return; }
     goBtn.disabled = true; goBtn.textContent = "验证中…"; err.textContent = "";
+    await mountTurnstile();
+    const tsTok = await turnstileFor();
+    if (!tsTok){ err.textContent = "正在加载人机验证，请稍候再点一次"; goBtn.disabled = false; goBtn.textContent = "登录并开始制作"; return; }
     try{
       const r = await fetch("/api/login", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", "X-Turnstile-Token": tsTok },
         body: JSON.stringify({ user: u, pass: p })
       });
       const d = await r.json().catch(() => ({}));
@@ -679,7 +725,10 @@ document.querySelectorAll('.topbar a[href$=".html"]').forEach(a => {
   guestBtn.addEventListener("click", async () => {
     guestBtn.disabled = true; guestBtn.textContent = "正在进入…"; err.textContent = "";
     try{
-      const r = await fetch("/api/guest", { method: "POST" });
+      await mountTurnstile();
+      const tsTok2 = await turnstileFor();
+      if (!tsTok2){ err.textContent = "正在加载人机验证，请稍候再点一次"; guestBtn.disabled = false; guestBtn.textContent = "以访客身份进入"; return; }
+      const r = await fetch("/api/guest", { method: "POST", headers: { "X-Turnstile-Token": tsTok2 } });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d && d.ok){
         try{ sessionStorage.setItem("tyc_auth","1"); sessionStorage.setItem("tyc_role","guest"); }catch(_){}

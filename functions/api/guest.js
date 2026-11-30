@@ -18,6 +18,16 @@ export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: "forbidden" }, 403);
   if (!env || !env.ARVEA_PASS) return json({ ok: false, error: "服务器未配置账号" }, 503);
 
+  // 新访客进入前先过人机验证（已有会话不重复验证）
+  const existing = readCookie(request, "tyc_sess");
+  const existingData = existing ? await verifyToken(existing, secretOf(env)) : null;
+  const reuse = !!(existingData && existingData.role === "guest" && existingData.exp > Date.now());
+  if (!reuse) {
+    const { verifyTurnstile } = await import("./session.js");
+    const ts = await verifyTurnstile(request, env);
+    if (!ts.ok) return json({ ok: false, error: ts.error, needTurnstile: true }, 403);
+  }
+
   // 已有访客身份就沿用（保留 AI 已用次数，避免刷新重置）
   const old = readCookie(request, "tyc_sess");
   if (old) {

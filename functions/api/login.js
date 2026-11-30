@@ -23,6 +23,11 @@ export async function onRequestGet({ env }) {
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ ok: false, error: "forbidden" }, 403);
 
+  // 人机验证（未配置 TURNSTILE_SECRET 时自动跳过）
+  { const { verifyTurnstile } = await import("./session.js");
+    const ts = await verifyTurnstile(request, env);
+    if (!ts.ok) return json({ ok: false, error: ts.error, needTurnstile: true }, 403); }
+
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   if (!rateOk(ip)) return json({ ok: false, error: "尝试太频繁，请稍后再试" }, 429);
 
