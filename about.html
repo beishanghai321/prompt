@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arvea 直播提词工作台是什么：功能、适用场景与常见问题</title>
+<meta name="description" content="Arvea 直播提词工作台的完整说明：它是什么、能做什么、适合谁用、和普通提词器的区别，以及脚本是否上传、支持什么格式、跟读环境、是否收费等常见问题解答。" />
+<meta name="keywords" content="直播提词工作台,提词器工具,直播提词是什么,中控提词,AI 提词,语音跟读" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/about" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="Arvea 直播提词工作台是什么：功能、适用场景与常见问题" />
+<meta property="og:description" content="它是什么、能做什么、适合谁用、和普通提词器的区别，以及脚本是否上传、支持什么格式等常见问题。" />
+<meta property="og:url" content="https://prompt.arvea.cn/about" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.png" />
+<link rel="icon" href="assets/logo-mark.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Regular.woff2") format("woff2")}
+@font-face{font-family:"Arvea Text";font-style:normal;font-weight:600 900;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Semibold.woff2") format("woff2")}
+@font-face{font-family:"Arvea Full";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/PingFangSC-Regular.woff2") format("woff2")}
+@font-face{font-family:"Arvea Full";font-style:normal;font-weight:600 900;font-display:swap;src:url("assets/fonts/PingFangSC-Semibold.woff2") format("woff2")}
+  :root{
+    --canvas:#ffffff;
+    --parchment:#f5f5f7;
+    --pearl:#fafafc;
+    --ink:#1d1d1f;
+    --ink-80:#333333;
+    --muted:#6e6e73;
+    --muted-48:#7a7a7a;
+    --hairline:#e0e0e0;
+    --primary:#0066cc;
+    --primary-hover:#0071e3;
+    --primary-soft:#f4f9ff;
+    --radius:18px;
+    --font:"Arvea Text","Arvea Full",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--canvas);color:var(--ink);font-family:var(--font);
+    -webkit-font-smoothing:antialiased;letter-spacing:.01em;
+    opacity:0;transition:opacity .28s ease;
+  }
+  body.ready{opacity:1}
+  body.leaving{opacity:0}
+
+  .topbar{
+    position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;
+    height:56px;padding:0 28px;
+    background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);
+    border-bottom:1px solid var(--hairline);
+  }
+  .topbar .mark{width:22px;height:22px;background:url("assets/logo-mark.svg") no-repeat center/contain}
+  .topbar .name{font-size:15px;font-weight:600}
+  .topbar .sub{font-size:13px;color:var(--muted)}
+  .topbar .sp{margin-left:auto;display:flex;gap:20px;font-size:13px}
+  .topbar a{color:var(--muted);text-decoration:none;transition:color .16s}
+  .topbar a:hover{color:var(--primary)}
+
+  .wrap{max-width:780px;margin:0 auto;padding:56px 24px 96px}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.12em;color:var(--primary);font-weight:600;margin-bottom:18px}
+  .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--primary);display:block}
+
+  h1{font-size:clamp(30px,4.4vh,44px);font-weight:700;letter-spacing:-.03em;line-height:1.15}
+  .tagline{margin-top:10px;font-size:13px;color:#a1a1a6;letter-spacing:.02em}\n  .lede{margin-top:14px;font-size:17px;line-height:1.65;color:var(--muted)}
+
+  h2{
+    font-size:22px;font-weight:600;letter-spacing:-.015em;
+    margin:56px 0 16px;padding-top:26px;border-top:1px solid var(--hairline);
+  }
+  h3{font-size:15.5px;font-weight:600;margin:26px 0 10px}
+  p{font-size:15px;line-height:1.8;color:var(--ink-80);margin:12px 0}
+  p.muted{color:var(--muted)}
+  ul,ol{margin:12px 0 12px 1.25em}
+  li{font-size:15px;line-height:1.85;color:var(--ink-80)}
+  b{font-weight:600;color:var(--ink)}
+  code{font-family:var(--mono);font-size:.9em;background:var(--parchment);border:1px solid var(--hairline);border-radius:6px;padding:1px 6px;color:#0b3f7a}
+
+  pre{
+    margin:16px 0;background:var(--pearl);border:1px solid var(--hairline);border-radius:14px;
+    padding:18px 20px;overflow:auto;font-family:var(--mono);font-size:13.5px;line-height:1.75;color:#2a2a2e;
+  }
+  pre .k{color:var(--primary)}
+  pre .c{color:#a1a1a6}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+  @media (max-width:720px){ .steps{grid-template-columns:1fr} }
+  .step{background:var(--pearl);border:1px solid var(--hairline);border-radius:14px;padding:16px 16px 14px}
+  .step em{font-style:normal;display:block;font-size:12px;color:var(--muted-48);letter-spacing:.08em;margin-bottom:8px}
+  .step b{display:block;font-size:14.5px;margin-bottom:6px}
+  .step span{font-size:13px;line-height:1.6;color:var(--muted)}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  th{font-weight:600;color:var(--ink);background:var(--pearl);font-size:13px;letter-spacing:.02em}
+  td{color:var(--ink-80)}
+  td code{white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+
+  .callout{
+    margin:18px 0;padding:14px 16px;background:var(--primary-soft);
+    border:1px solid #d8e8fb;border-radius:12px;font-size:14px;line-height:1.7;color:#0b3f7a;
+  }
+  .callout b{color:#0b3f7a}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:0;cursor:pointer;
+    font-family:inherit;font-size:15px;font-weight:500;color:#fff;background:var(--primary);
+    border-radius:9999px;padding:12px 24px;transition:background .18s ease,transform .18s ease;
+  }
+  .btn:hover{background:var(--primary-hover);transform:translateY(-1px)}
+  .foot{margin-top:64px;padding-top:24px;border-top:1px solid var(--hairline);display:flex;gap:14px;flex-wrap:wrap}
+
+  @media (prefers-reduced-motion: reduce){ body{transition:none} }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://prompt.arvea.cn/about#page",
+      "url": "https://prompt.arvea.cn/about",
+      "name": "Arvea 直播提词工作台是什么",
+      "inLanguage": "zh-CN",
+      "isPartOf": { "@type": "WebSite", "@id": "https://prompt.arvea.cn/#website" },
+      "about": { "@type": "WebApplication", "@id": "https://prompt.arvea.cn/#app" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://prompt.arvea.cn/about#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        { "@type": "Question", "name": "Arvea 直播提词工作台是什么？", "acceptedAnswer": { "@type": "Answer", "text": "它是一个跑在浏览器里的直播提词工具：把 Word 直播脚本（.docx）变成投在中控屏上的提词，一句一行、标明谁在说、按板块倒计时。" } },
+        { "@type": "Question", "name": "脚本会上传到服务器吗？", "acceptedAnswer": { "@type": "Answer", "text": "不会。docx 在浏览器内解压解析；只有勾选「AI 智能整理」时才把脚本文字发给 DeepSeek 用于分段与生成标题，可随时取消勾选改为全本地规则。" } },
+        { "@type": "Question", "name": "支持什么文件格式？", "acceptedAnswer": { "@type": "Answer", "text": "支持 .docx；老式 .doc 请先在 Word 中另存为 docx。也可以直接把脚本文字粘贴进来。" } },
+        { "@type": "Question", "name": "语音跟读需要什么环境？", "acceptedAnswer": { "@type": "Answer", "text": "Chrome 或 Edge，并允许麦克风即可；也可下载约 40MB 的本地离线模型，之后断网也能跟读。" } },
+        { "@type": "Question", "name": "和普通提词器有什么区别？", "acceptedAnswer": { "@type": "Answer", "text": "普通提词器只滚动大字；它按脚本结构分板块计时，认得说话人，能把「中控配合」动作落到该执行的那一句，并支持念到哪高亮到哪的语音跟读。" } },
+        { "@type": "Question", "name": "收费吗？", "acceptedAnswer": { "@type": "Answer", "text": "核心功能免费，本地解析不消耗任何额度；只有开启 AI 智能整理时会调用模型接口。" } }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://prompt.arvea.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "关于", "item": "https://prompt.arvea.cn/about" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="mark"></span>
+  <span class="name">Arvea</span>
+  <span class="sub">关于这个工具</span>
+  <span class="sp">
+    <a href="index.html">首页</a>
+    <a href="studio.html">开始制作</a>
+  </span>
+</div>
+
+<div class="wrap">
+  <div class="eyebrow"><i></i>ABOUT</div>
+  <h1>Arvea 直播提词工作台是什么</h1>
+  <p class="tagline">让每一句话，都在该说的时候出现</p>
+  <p class="lede">它是一个跑在浏览器里的直播提词工具：把写好的 Word 直播脚本（.docx）变成投在中控屏上的提词——一句一行、标明谁在说、按板块倒计时。脚本在本机解析，不上传服务器；需要时再打开「AI 智能整理」，由 AI 自动分段、自动起标题，并把「中控配合」动作排到该执行的那一句台词下面。</p>
+
+  <h2>能做什么</h2>
+  <ul>
+    <li><b>docx 直接解析</b>：拖进浏览器就拆好，不用上传、不用装软件。</li>
+    <li><b>按板块计时</b>：识别「环节1：xxx（0—4分钟）」「00:00-08:00 标题」等写法，每块独立倒计时。</li>
+    <li><b>一句一行 + 说话人</b>：认得【名字】、名字：、以及「说话人单独占一行」三种写法，自动配色，关键数字加粗。</li>
+    <li><b>中控配合落位</b>：「中控配合：」开头的动作会匹配到对应台词下方，念到那句就能看到该按键。</li>
+    <li><b>AI 智能整理</b>：没有标题的脚本自动切成 4—8 个板块、自动起标题，中控动作用 AI 兜底指派。</li>
+    <li><b>语音跟读</b>：麦克风识别当前所说内容，按字高亮、跨板块自动跟随；支持浏览器识别或本地离线模型。</li>
+    <li><b>全文 / 分块两种视图</b>：全文连续一页看整场，分块一屏一块按节奏切；任意一句都能双击就地改。</li>
+  </ul>
+
+  <h2>适合谁用</h2>
+  <dl>
+    <dt>直播中控</dt><dd>需要一眼看到「现在该执行哪个动作」：发红包、弹链接、贴资质特写、切下一板块。</dd>
+    <dt>主播 / 助播</dt><dd>需要大字、分行、按板块控时的提词，念到哪高亮到哪，不必找句子。</dd>
+    <dt>脚本撰写</dt><dd>把已经写好的话术脚本直接变成可播的提词，不用再手工切行。</dd>
+  </dl>
+
+  <h2>和普通提词器的区别</h2>
+  <p>普通提词器只负责「把字放大滚动」。它按脚本结构工作：知道有几个板块、每块几分钟、这句话是谁说的、这一句该配合什么中控动作；跟读时还能判断你念到第几句，读完一块自动进下一块。</p>
+
+  <h2 id="faq">常见问题</h2>
+  <h3>脚本会上传到服务器吗？</h3>
+  <p>不会。docx 在浏览器内解压解析；只有勾选「AI 智能整理」时，才把脚本文字发给 DeepSeek 用于分段与生成标题，随时可以取消勾选改为全本地规则。</p>
+  <h3>支持什么文件格式？</h3>
+  <p>支持 <code>.docx</code>；老式 <code>.doc</code> 请先在 Word 中另存为 docx。也可以直接把脚本文字粘贴进来。</p>
+  <h3>语音跟读需要什么环境？</h3>
+  <p>Chrome 或 Edge，并允许麦克风即可；默认走浏览器自带识别（需联网），也可下载约 40MB 的本地模型，之后断网可用（延迟约 3 秒）。</p>
+  <h3>收费吗？</h3>
+  <p>核心功能免费，本地解析不消耗任何额度；只有开启 AI 智能整理时会调用模型接口。</p>
+  <h3>中控和主播分两台电脑，提示能同步吗？</h3>
+  <p>当前「给主播的提示」只在同一台电脑的提词页显示；跨设备同步尚未提供。</p>
+
+  <h2>不适用的情况</h2>
+  <ul>
+    <li>多机位导播、需要把字幕推流上屏（本工具只做中控侧提词）；</li>
+    <li>多人同时编辑同一份脚本的协作场景。</li>
+  </ul>
+
+  <div class="foot">
+    <a class="btn" href="studio.html">开始制作提词 →</a>
+    <a class="btn" style="background:#fff;color:#0066cc;border:1px solid #e0e0e0" href="guide.html">看完整使用说明</a>
+  </div>
+</div>
+
+</body>
+</html>

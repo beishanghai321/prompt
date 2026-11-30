@@ -4,7 +4,6 @@
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
-# 工具页与接口不索引
 /studio
   X-Robots-Tag: noindex, nofollow
 /studio.html

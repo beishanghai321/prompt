@@ -125,21 +125,11 @@
     font-size:13px;font-family:var(--font);cursor:pointer;
   }
   .logincancel:hover{color:var(--ink)}
-  /* ---------- SEO / AEO 正文区 ---------- */
-  .seo-block{max-width:980px;margin:56px auto 0;padding:0 24px;text-align:left}
-  .seo-block h2{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:34px 0 10px;color:var(--ink)}
-  .seo-block h2:first-child{margin-top:0}
-  .seo-block p{font-size:14.5px;line-height:1.8;color:var(--ink-80)}
-  .defs{margin:6px 0 0;display:flex;flex-direction:column;gap:10px}
-  .defs div{display:flex;gap:12px;align-items:baseline}
-  .defs dt{flex:0 0 84px;font-size:13.5px;font-weight:600;color:var(--ink)}
-  .defs dd{margin:0;font-size:13.5px;line-height:1.7;color:var(--muted)}
-  .qa{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-  .qa li{font-size:13.5px;line-height:1.75;color:var(--muted)}
-  .qa b{color:var(--ink);font-weight:600}
-  .seo-links{margin-top:22px;font-size:13px;color:var(--muted)}
-  .seo-links a{color:var(--primary);text-decoration:none;border-bottom:1px solid rgba(0,102,204,.25)}
-  .seo-links a:hover{border-bottom-color:var(--primary)}
+  /* ---------- 一句话说明 ---------- */
+  .seo-note{max-width:980px;margin:34px auto 0;padding:0 24px;font-size:13px;line-height:1.75;color:var(--muted);text-align:left}
+  .seo-note b{color:var(--ink);font-weight:600}
+  .seo-note a{color:var(--primary);text-decoration:none;border-bottom:1px solid rgba(0,102,204,.25)}
+  .seo-note a:hover{border-bottom-color:var(--primary)}
   /* ---------- 顶栏 ---------- */
   .topbar{
     position:sticky;top:0;z-index:5;
@@ -397,27 +387,8 @@
     </form>
   </div>
 </div>
-<section class="seo-block" aria-labelledby="what-it-is">
-  <h2 id="what-it-is">Arvea 直播提词工作台是什么</h2>
-  <p>它是一个跑在浏览器里的<strong>直播提词工具</strong>：把写好的 Word 直播脚本（.docx）变成投在中控屏上的提词——<strong>一句一行、标明谁在说、按板块倒计时</strong>。脚本在本机解析，不上传服务器；需要时再打开「AI 智能整理」，由 AI 自动分段、自动起标题，并把「中控配合」动作排到该执行的那一句台词下面。</p>
-
-  <h2>适合谁用</h2>
-  <dl class="defs">
-    <div><dt>直播中控</dt><dd>需要一眼看到"现在该执行哪个动作"：发红包、弹链接、贴资质特写、切下一板块。</dd></div>
-    <div><dt>主播 / 助播</dt><dd>需要大字、分行、按板块控时的提词，念到哪高亮到哪，不必找句子。</dd></div>
-    <div><dt>脚本撰写</dt><dd>把 already 写好的话术脚本直接变成可播的提词，不用再手工切行。</dd></div>
-  </dl>
-
-  <h2>常见问题速答</h2>
-  <ul class="qa">
-    <li><b>脚本会上传吗？</b>不会。docx 在浏览器内解析；只有勾选「AI 智能整理」时才把文字发给 AI 用于分段与标题，可随时取消。</li>
-    <li><b>支持什么格式？</b>支持 .docx；老式 .doc 请先另存为 docx。也可以直接粘贴文字。</li>
-    <li><b>跟读要什么环境？</b>Chrome 或 Edge，允许麦克风即可；也可下载约 40MB 的本地模型，断网也能跟读。</li>
-    <li><b>要钱吗？</b>核心功能免费，本地解析不消耗任何额度。</li>
-  </ul>
-  <p class="seo-links">延伸阅读：<a href="guide.html">直播脚本怎么写才能转成提词屏（完整格式说明）</a> · <a href="guide.html#faq">更多常见问题</a></p>
-</section>
-<footer>Arvea · 直播提词工作台</footer>
+<p class="seo-note">它是一个跑在浏览器里的<b>直播提词工具</b>：把 Word 脚本变成一句一行、按板块计时的中控提词屏，脚本在本机解析。<a href="about.html">了解它是什么、适合谁用 ›</a></p>
+<footer><a href="about.html">关于</a> · <a href="guide.html">使用说明</a> · Arvea 直播提词工作台</footer>
 
 <script>
 /* 背景互动：光圈跟随 + 网状连线 */
