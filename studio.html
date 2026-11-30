@@ -830,7 +830,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1730";
+      window.__BUILD = "1130-1736";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2496,6 +2496,72 @@ function followScrollTo(li){
   if (Math.abs(delta) < 6) return;
   box.scrollTo({ top: box.scrollTop + delta, behavior: "smooth" });
 }
+/* ---------- Cloudflare Turnstile：访客调 AI 前过一次人机验证 ---------- */
+const TS_SITEKEY = "";                 // ← 填入 Cloudflare Turnstile 站点密钥（公开，可写在前端）
+let TS_TOKEN = "", TS_PENDING = null;
+
+async function ensureTurnstile(){
+  if (!TS_SITEKEY || !isGuest()) return "";
+  if (TS_TOKEN) return TS_TOKEN;
+  if (TS_PENDING) return TS_PENDING;
+
+  TS_PENDING = new Promise((resolve) => {
+    const done = (tok) => { TS_TOKEN = tok || ""; TS_PENDING = null; resolve(TS_TOKEN); };
+    const fail = () => done("");
+
+    const mount = () => {
+      try{
+        let box = document.getElementById("tsBox");
+        if (!box){
+          box = document.createElement("div");
+          box.id = "tsBox";
+          box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:#fff;padding:16px 18px;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:10px;align-items:center";
+          box.innerHTML = '<div style="font-size:13px;color:#6e6e73">请在开始前完成一次人机验证</div><div id="tsWidget"></div>';
+          document.body.appendChild(box);
+        }
+        window.turnstile.render("#tsWidget", {
+          sitekey: TS_SITEKEY,
+          theme: "light",
+          callback: (tok) => { const b = document.getElementById("tsBox"); if (b) b.remove(); done(tok); },
+          "error-callback": fail,
+          "timeout-callback": fail
+        });
+      }catch(_){ fail(); }
+    };
+
+    if (window.turnstile) return mount();
+    const sc = document.createElement("script");
+    sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    sc.async = true;
+    sc.onload = mount;
+    sc.onerror = fail;
+    document.head.appendChild(sc);
+    setTimeout(() => { if (!TS_TOKEN && TS_PENDING) fail(); }, 20000);   // 20 秒超时，不卡住生成
+  });
+
+  return TS_PENDING;
+}
+
+/* 统一拦截：访客的 AI 请求自动带上人机验证 token（token 一次性，用完即弃） */
+(function(){
+  const raw = window.fetch.bind(window);
+  window.fetch = async function(input, init){
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const isAi = /\/api\/(format|split|title|align)\b/.test(url);
+    if (isAi && TS_SITEKEY && isGuest()){
+      const tok = await ensureTurnstile();
+      if (tok){
+        init = Object.assign({}, init || {});
+        const h = Object.assign({}, (init.headers && !(init.headers instanceof Headers)) ? init.headers : {});
+        h["X-Turnstile-Token"] = tok;
+        init.headers = h;
+      }
+    }
+    const res = await raw(input, init);
+    if (isAi && res && res.status === 403){ TS_TOKEN = ""; }   // 验证过期/被拒，下次重新验证
+    return res;
+  };
+})();
 /* ---------- AI 兜底：字面对不上时，交给 DeepSeek 在候选里做一次重排 ---------- */
 const FAI = (function(){
   let ep = "/api/align";

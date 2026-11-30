@@ -65,6 +65,26 @@ export async function onRequestGet({ request, env }) {
   });
 }
 
+/** Cloudflare Turnstile 人机验证：未配置 secret 时自动跳过 */
+async function verifyTurnstile(request, env){
+  const secret = env && env.TURNSTILE_SECRET;
+  if (!secret) return { ok: true, skipped: true };
+  const token = request.headers.get("X-Turnstile-Token") || "";
+  if (!token) return { ok: false, error: "需要先完成人机验证" };
+  try{
+    const form = new FormData();
+    form.append("secret", secret);
+    form.append("response", token);
+    const ip = request.headers.get("CF-Connecting-IP");
+    if (ip) form.append("remoteip", ip);
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+    const d = await r.json().catch(() => ({}));
+    if (d && d.success) return { ok: true };
+    return { ok: false, error: "人机验证未通过，请重试" };
+  }catch(_){
+    return { ok: false, error: "人机验证服务暂时不可用，请稍后重试" };
+  }
+}
 async function guestLeft(env, request, data){
   const kv = env && env.GUEST_KV;
   const limit = limitOf(env);
@@ -140,8 +160,12 @@ export async function aiGuard(request, env) {
   const keyFp = "ai:q:fp:" + fp;
   const [qIp, qFp] = [await readQuota(kv, keyIp), await readQuota(kv, keyFp)];
 
-  // 同一次「AI 智能整理」的后续调用：租期内直接放行，不重复计数
+  // 同一次「AI 智能整理」的后续调用：租期内直接放行，不重复计数、不再验证
   if (data.aiUsed && data.leaseUntil && now < data.leaseUntil) return {};
+
+  // 新一轮使用：先过人机验证（未配置 TURNSTILE_SECRET 时自动跳过）
+  const ts = await verifyTurnstile(request, env);
+  if (!ts.ok) return { deny: json({ ok: false, error: ts.error, needTurnstile: true }, 403) };
 
   // 额度判定：IP 或指纹任一超标就拦（换无痕、清 Cookie、换 IP 都绕不过两条同时满足）
   const blockedIp = qIp.n >= limit;
