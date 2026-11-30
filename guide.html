@@ -27,9 +27,7 @@
 <style>
 @font-face{font-family:"Arvea Text";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Regular.woff2") format("woff2")}
 @font-face{font-family:"Arvea Text";font-style:normal;font-weight:600 900;font-display:swap;src:url("assets/fonts/SFProPingFangSC-Semibold.woff2") format("woff2")}
-@font-face{font-family:"Arvea Full";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/PingFangSC-Regular.woff2") format("woff2")}
-@font-face{font-family:"Arvea Full";font-style:normal;font-weight:600 900;font-display:swap;src:url("assets/fonts/PingFangSC-Semibold.woff2") format("woff2")}
-  :root{
+:root{
     --canvas:#ffffff;
     --parchment:#f5f5f7;
     --pearl:#fafafc;
@@ -42,7 +40,7 @@
     --primary-hover:#0071e3;
     --primary-soft:#f4f9ff;
     --radius:18px;
-    --font:"Arvea Text","Arvea Full",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --font:"Arvea Text",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Cascadia Mono",monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -209,6 +207,8 @@
 </div>
 
 <div class="wrap">
+  <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">使用说明</span></nav>
+  <style>.crumbs{margin:0 0 14px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center}.crumbs a{color:var(--primary);text-decoration:none}.crumbs span{color:#c0c4cc}</style>
   <div class="eyebrow"><i></i>GUIDE · 提词工作台</div>
   <h1>三步把脚本变成中控提词屏</h1>
   <p class="tagline">让每一句话，都在该说的时候出现</p>
@@ -361,6 +361,7 @@
     <a class="btn" href="studio.html">开始制作提词 →</a>
     <a class="btn" style="background:#fff;color:#0066cc;border:1px solid #e0e0e0" href="about.html">它是什么</a>
     <a class="btn" style="background:#fff;color:#0066cc;border:1px solid #e0e0e0" href="index.html">返回首页</a>
+    <p style="margin-top:22px;font-size:12px;color:#9aa0a6">内容更新于 2026-11-30</p>
   </div>
 </div>
 <script>

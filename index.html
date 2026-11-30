@@ -24,6 +24,7 @@
 <meta name="twitter:title" content="Arvea 直播提词工作台 · 让每一句话，都在该说的时候出现" />
 <meta name="twitter:description" content="Word 脚本一键变提词屏：自动分板块、标明说话人、按板块计时；AI 自动分段起标题，中控动作排到该执行的那一句；语音跟读开口即定位。" />
 <meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.png" />
+<link rel="preload" href="assets/logo-mark.svg" as="image" fetchpriority="high" />
 <link rel="preload" href="assets/fonts/SFProPingFangSC-Semibold.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/SFProPingFangSC-Regular.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="apple-touch-icon" href="assets/logo-mark.svg" />
@@ -63,6 +64,12 @@
   }
   body.leaving{opacity:0;transform:translateY(-6px);transition:opacity .26s ease,transform .26s ease}
 
+  /* ---------- 移动端触控与排版 ---------- */
+  @media (max-width:760px){
+    .topbar a{padding:10px 6px;min-height:44px;display:inline-flex;align-items:center}
+    .fact{padding:18px 16px}
+    h1{font-size:clamp(30px,9vw,44px)}
+  }
   /* ---------- 背景：底部蓝色薄雾 + 网状连线 ---------- */
   .bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
   .bg .wash{
@@ -178,7 +185,7 @@
 
   h1{
     font-size:clamp(32px,5.4vh,62px);font-weight:700;letter-spacing:-.035em;line-height:1.06;
-    max-width:16em;
+    max-width:16em;text-wrap:balance;
     animation:rise .6s .04s cubic-bezier(.2,.7,.2,1) both;
   }
   @keyframes rise{from{transform:translateY(12px)}to{transform:none}}
@@ -328,7 +335,7 @@
 <main role="main" aria-label="Arvea 直播提词工作台介绍">
   <div class="eyebrow"><i></i>LIVE · 直播提词</div>
 
-  <div class="logo-wrap" id="logoWrap"><img class="logo" src="assets/logo-mark.svg" alt="Arvea" id="logo" /></div>
+  <div class="logo-wrap" id="logoWrap"><img class="logo" src="assets/logo-mark.svg" alt="Arvea" id="logo" width="112" height="118" fetchpriority="high" decoding="async" /></div>
 
   <h1>让每一句话<br />都在该说的时候出现</h1>
   <p class="lede">把脚本变成中控屏上的提词：一句一行、标明谁在说、按板块计时；接上 AI 后还会自动分段、起标题，把中控动作排到该执行的那一句。</p>
