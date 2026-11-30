@@ -823,7 +823,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1211";
+      window.__BUILD = "1130-1251";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2949,7 +2949,7 @@ function enginePref(){
 }
 function setEnginePref(v){ try{ localStorage.setItem(ENGINE_KEY, v); }catch(_){} }
 
-const CLOUD = { ws:null, ctx:null, stream:null, node:null, ok:false, frames:0, lastText:"", gotResultAt:0 };
+const CLOUD = { ws:null, ctx:null, stream:null, node:null, ok:false, frames:0, lastText:"", gotResultAt:0, hadResult:false, rotator:0 };
 
 function engineLabel(kind){
   return kind === "cloud" ? "云端流式" : kind === "browser" ? "浏览器识别" : "本地 whisper";
@@ -2957,6 +2957,7 @@ function engineLabel(kind){
 
 /* 云端：讯飞 IAT 流式（签名 URL 由服务端签发） */
 async function startCloudEngine(){
+  CLOUD.hadResult = false;
   const r = await fetch("/api/asr-token", { method:"POST" });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.ok || !d.url) throw new Error(d.error || "云端识别不可用");
@@ -2990,6 +2991,8 @@ async function startCloudEngine(){
 
   ws.onopen = () => {
     CLOUD.ok = true;
+    clearTimeout(CLOUD.rotator);
+    CLOUD.rotator = setTimeout(() => { try{ ws.close(); }catch(_){} }, 55000);   // 讯飞约 60s 上限，提前换连接
     sendFrame(0, null);
     started = true;
     $("micState").textContent = "监听中（云端）";
@@ -3004,7 +3007,7 @@ async function startCloudEngine(){
     res.ws.forEach(w => (w.cw || []).forEach(c => { piece += c.w; }));
     if (!piece) return;
     CLOUD.lastText = (CLOUD.lastText + piece).slice(-300);
-    CLOUD.gotResultAt = Date.now();
+    CLOUD.gotResultAt = Date.now(); CLOUD.hadResult = true;
     FLW.transcript = CLOUD.lastText;
     const r2 = followLocate(CLOUD.lastText);
     if (r2.conf >= 0.45){
@@ -3018,8 +3021,15 @@ async function startCloudEngine(){
   ws.onerror = () => { CLOUD.ok = false; };
   ws.onclose = () => {
     CLOUD.ok = false;
+    clearTimeout(CLOUD.rotator);
+    const had = CLOUD.hadResult;
     stopCloudEngine();
-    if (FLW.on && !FLW.downgraded){ downgradeEngine("云端连接中断"); }
+    if (!FLW.on) return;
+    // 讯飞单连接约 60 秒上限：有结果就无缝重连，不降级；一次都没出结果才算不可用
+    if (had || !FLW.downgraded){
+      if (had){ followStatus("云端自动续连…", false); setTimeout(() => { if (FLW.on && FLW.engine === "cloud") startCloudEngine().catch(() => { if (!FLW.downgraded) downgradeEngine("云端重连失败"); }); }, 120); }
+      else downgradeEngine("云端连接中断");
+    }
   };
 
   node.onaudioprocess = ev => {
