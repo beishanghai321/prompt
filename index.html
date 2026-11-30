@@ -126,7 +126,11 @@
   }
   .logincancel:hover{color:var(--ink)}
   /* ---------- 一句话说明 ---------- */
-  .seo-note{max-width:980px;margin:34px auto 0;padding:0 24px;font-size:13px;line-height:1.75;color:var(--muted);text-align:left}
+  .seo-note{
+    position:relative;z-index:2;                 /* 必须抬到背景光晕之上 */
+    max-width:900px;margin:0 auto 18px;padding:0 24px;text-align:left;
+    font-size:13.5px;line-height:1.8;color:#4b4b50;
+  }
   .seo-note b{color:var(--ink);font-weight:600}
   .seo-note a{color:var(--primary);text-decoration:none;border-bottom:1px solid rgba(0,102,204,.25)}
   .seo-note a:hover{border-bottom-color:var(--primary)}
