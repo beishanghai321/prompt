@@ -76,8 +76,13 @@
     transition:height .5s cubic-bezier(.16,1,.3,1),opacity .35s ease;
   }
   .promo.on{height:36px;opacity:1}
-  .promo b{font-weight:700}
-  .promo .promo-a{font-weight:500;opacity:.92}
+  .promo b{font-weight:800;letter-spacing:.005em}
+  .promo .ico{font-style:normal;display:inline-block;margin:0 6px;animation:promoPop 2.4s ease-in-out infinite}
+  .promo .ico:last-child{animation-delay:.4s}
+  .promo .bang{font-size:1.18em;font-weight:800;letter-spacing:0;margin-left:1px}
+  .promo .promo-a{font-weight:500;opacity:.95}
+  @keyframes promoPop{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-1px) rotate(-8deg)}70%{transform:translateY(0) rotate(6deg)}}
+  @media (prefers-reduced-motion:reduce){ .promo .ico{animation:none} }
   .promo:hover{background:#0077ed}
   @media (max-width:760px){
     .promo{font-size:12.5px;gap:8px}
@@ -353,7 +358,7 @@
 </div>
 
 <a class="promo" id="promo" href="contact.html" aria-label="前 10 名用户享新年特惠，了解详情">
-  <b>🎉 前 10 名用户享新年特惠！</b><span class="promo-a">立即咨询 ›</span>
+  <b><i class="ico">🎉</i>前 10 名用户享新年特惠<span class="bang">！</span><i class="ico">🎁</i></b><span class="promo-a">立即咨询 ›</span>
 </a>
 
 <div class="topbar">
