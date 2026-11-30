@@ -522,6 +522,7 @@ html.auth-pending{background:#fff}
   /* 全文视图：说话人列固定宽度，正文左边缘永远对齐，长标签用省略号收口 */
   /* 全文视图：说话人列用网格固定，正文左边缘恒定，长标签省略号收口 */
   .cues li.allcue .line{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:12px;align-items:start}
+  .cues li.allcue.solo .line{grid-template-columns:minmax(0,1fr)}
   .cues li.allcue .line > span:not(.say){
     min-width:0;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9em;
   }
@@ -825,7 +826,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1521";
+      window.__BUILD = "1130-1526";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -1448,7 +1449,7 @@ function emphasize(s){
 
 /* ================= 3. 提词器 ================= */
 let BLOCKS = [], SP = {}, bi = 0, left = 0, timer = null, running = false;
-let MAXLEN = 52, boldOn = true;
+let MAXLEN = 52, boldOn = true, AI_MODE = "";
 
 const $ = id => document.getElementById(id);
 const fmt = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); };
@@ -1518,6 +1519,7 @@ function renderAll(){
   let gi = 0;
   BLOCKS.forEach((b, bi0) => {
     parts.push(`<li class="blkhead" data-bi="${bi0}"><span class="no">${b.no}</span><b>${esc(b.name)}</b><em>${esc(b.win || "")}</em></li>`);
+    const solo = isSoloScript();
     const blockHasSpeaker = b.cues.some(c => {
       const pr = SP[c[0]] || ["", ""];
       const tx = String(pr[0] || "");
@@ -1531,11 +1533,12 @@ function renderAll(){
       const shortSpk = /[|｜]/.test(spkText)
         ? (spkText.split(/[|｜]/).pop() || "").trim() || spkText
         : spkText;
-      const badge = shortSpk
-        ? `<span class="${pair[1]}" title="${esc(spkText)}">${esc(shortSpk)}</span>`
-        : `<span class="spk-empty"></span>`;   // 无标签时占位，保证正文左边缘恒定
+      const badge = solo
+        ? ""                                                   // 单人脚本：不显示任何说话人标签
+        : (shortSpk ? `<span class="${pair[1]}" title="${esc(spkText)}">${esc(shortSpk)}</span>`
+                    : `<span class="spk-empty"></span>`);
       const html = boldOn ? emphasize(esc(t)) : esc(t);
-      parts.push(`<li class="start allcue" data-gi="${gi}" data-bi="${bi0}" data-ci="${ci}"><div class="line">${badge}<span class="say">${html}</span></div></li>`);
+      parts.push(`<li class="start allcue${solo ? " solo" : ""}" data-gi="${gi}" data-bi="${bi0}" data-ci="${ci}"><div class="line">${badge}<span class="say">${html}</span></div></li>`);
       gi++;
     });
   });
@@ -3884,6 +3887,20 @@ function stopGlobalClock(){
   clearInterval(fwClockTimer); fwClockTimer = null;
   GLOBAL_RUN = false; GLOBAL_ACC = 0; FW_START = 0;
 }
+/* ---------- 脚本形态：单人 / 多人 ---------- */
+function scriptSpeakers(){
+  const set = new Set();
+  BLOCKS.forEach(b => b.cues.forEach(c => { if (c[0]) set.add(String(c[0]).trim()); }));
+  return [...set].filter(Boolean);
+}
+function isSoloScript(){
+  const sps = scriptSpeakers();
+  if (sps.length === 0) return true;          // 没有说话人 = 单人/口播
+  if (sps.length > 1) return false;
+  // 只有一个「说话人」，且它本身就是「时间 | 板块」这类块级标签，也算单人
+  return true;
+}
+
 /* ---------- 视图切换：全文 <-> 分块 ---------- */
 function applyViewLabel(){
   const b = $("btnView");
@@ -3969,16 +3986,37 @@ $("paste").addEventListener("input", () => {
   if (ls.length) setTitle(extractTitle(ls) || "", true);
 });
 
-$("btnGen").onclick = () => {
-  const text = $("paste").value.trim();
+$("btnGen").onclick = async () => {
+  let text = $("paste").value.trim();
   if (!text){
     const saved = SS.get("tyc_lines");
     if (saved){ try { const l = JSON.parse(saved); if (Array.isArray(l) && l.length){ generate(l); return; } } catch(_){} }
     $("stat").textContent = "先拖入 docx，或把脚本文字粘到右边。";
     return;
   }
+  // 勾选 AI：先让服务端把格式规范化（不改原话），再解析
+  const aiOn = !!($("optAiCtrl") && $("optAiCtrl").checked);
+  if (aiOn){
+    try{
+      $("stat").innerHTML = "AI 正在整理脚本格式…";
+      const rr = await fetch("/api/format", {
+        method:"POST", headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ text, minutes: 45 })
+      });
+      const dd = await rr.json().catch(()=>({}));
+      if (rr.ok && dd && dd.ok && dd.text){
+        text = dd.text;
+        $("paste").value = text;                 // 回填规范化后的脚本（原话未改）
+        AI_MODE = dd.mode || "";
+        $("stat").innerHTML = "AI 已规范化格式（" + (dd.mode === "multi" ? "多人脚本" : "单人脚本") + "），原文未改动";
+      }else{
+        $("stat").innerHTML = "AI 整理不可用，按原文解析";
+      }
+    }catch(_){ $("stat").innerHTML = "AI 整理不可用，按原文解析"; }
+  }
+
   const ls = textToLines(text);
-  if (!($("optAiCtrl") && $("optAiCtrl").checked)) setTitle(extractTitle(ls) || "", true);
+  if (!aiOn) setTitle(extractTitle(ls) || "", true);
   else aiTitleFromLines(ls);
   generate(ls);
 };
