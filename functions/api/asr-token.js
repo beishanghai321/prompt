@@ -136,6 +136,12 @@ export async function onRequestPost({ request, env }) {
     } else if (variant === "c"){
       // 变体 C：以 MD5 作 key、apiKey 作消息
       signa = await hmacSha1Base64(md5(appid + ts), apiKey);
+    } else if (variant === "d"){
+      // 变体 D：用 APISecret 当 key
+      signa = await hmacSha1Base64(apiSecret || apiKey, md5(appid + ts));
+    } else if (variant === "e"){
+      // 变体 E：APISecret + 不做 MD5
+      signa = await hmacSha1Base64(apiSecret || apiKey, appid + ts);
     } else {
       // 变体 A（默认，官方 Java demo 顺序）
       signa = await hmacSha1Base64(apiKey, md5(appid + ts));
