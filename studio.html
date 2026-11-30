@@ -777,7 +777,8 @@ html.auth-pending{background:#fff}
   }
   .michead .mdot{width:6px;height:6px;border-radius:50%;background:#c7c7cc;flex:0 0 auto}
   .micpanel.live .michead .mdot{background:#34c759;box-shadow:0 0 0 3px rgba(52,199,89,.16)}
-  .michead button{margin-left:auto;border:0;background:none;font-size:13px;line-height:1;color:#b6bcc4;cursor:pointer;padding:0 2px}
+  .michead button#micProbe{margin-left:auto;font-size:10.5px;color:#5b7ea3}
+  .michead button{border:0;background:none;font-size:13px;line-height:1;color:#b6bcc4;cursor:pointer;padding:0 2px}
   .michead button:hover{color:#1d1d1f}
   .micbar{height:5px;background:#eef1f5;margin:8px 8px 5px;border-radius:99px;overflow:hidden}
   .micbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#34c759,#8fd14f 60%,#ffcc00);transition:width .08s linear}
@@ -820,7 +821,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1105";
+      window.__BUILD = "1130-1111";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -970,7 +971,7 @@ html.auth-pending{background:#fff}
     <div class="tagline" id="tagline">让每一句话，都在该说的时候出现</div>
     <div id="nav"></div>
     <div class="micpanel" id="micPanel" hidden>
-      <div class="michead"><i class="mdot" id="micDot"></i><span>麦克风</span><button id="micClose" title="收起">×</button></div>
+      <div class="michead"><i class="mdot" id="micDot"></i><span>麦克风</span><button id="micProbe" title="点一下采一次电平（会短暂占用麦克风）">检测</button><button id="micClose" title="收起">×</button></div>
       <div class="micbar"><i id="micBar"></i></div>
       <div class="microws">
         <div><span>引擎</span><b id="micEngine">—</b></div>
@@ -2169,9 +2170,13 @@ function followLocate(text){
 
   // 远距离（跨句/跨段）需要连续两帧指向同一位置才接受，避免一句话听岔就乱跳
   if (Math.abs(bestK - FLW.ptr) > 25){
-    if (FLW.farK === bestK) FLW.farN = (FLW.farN || 0) + 1;
-    else { FLW.farK = bestK; FLW.farN = 1; followStatus("正在确认位置…", false); }
-    if (FLW.farN < 2) return { pos: FLW.ptr, conf: best };
+    // 证据足够强（命中 6 个以上二字片段）时立即跳，不再等第二帧，避免跨句迟滞
+    if (g2.size >= 6){ FLW.farK = bestK; FLW.farN = 2; }
+    else {
+      if (FLW.farK === bestK) FLW.farN = (FLW.farN || 0) + 1;
+      else { FLW.farK = bestK; FLW.farN = 1; followStatus("正在确认位置…", false); }
+      if (FLW.farN < 2) return { pos: FLW.ptr, conf: best };
+    }
   } else { FLW.farK = -1; FLW.farN = 0; }
 
   let pos = Math.min(FW.stream.length - 1, bestK + tail.length);
@@ -2859,7 +2864,7 @@ async function askLocalAsr(){
   };
 }
 /* ---------- 本地 ASR 引擎（whisper-tiny，离线，可选） ---------- */
-const LASR = { worker:null, ctx:null, node:null, ready:false, buf:[], bufLen:0, sr:16000, chunkSec:2.5, overlapSec:0.5, id:0 };
+const LASR = { worker:null, ctx:null, node:null, stream:null, ready:false, buf:[], bufLen:0, sr:16000, chunkSec:2.5, overlapSec:0.5, id:0 };
 
 function localAsrInit(done, opts){
   opts = opts || {};
@@ -2897,6 +2902,7 @@ function localAsrInit(done, opts){
 async function localAsrStart(){
   if (LASR.ctx) return;
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true } });
+  LASR.stream = stream;
   const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
   LASR.ctx = ctx;
   const src = ctx.createMediaStreamSource(stream);
@@ -2968,7 +2974,7 @@ function startFollow(){
     const m = { "not-allowed":"麦克风被拒绝：地址栏左侧图标里改成允许", "network":"连不上语音服务（Chrome 走 Google，国内常被挡）", "no-speech":"没听到声音", "audio-capture":"找不到麦克风" };
     followStatus(m[ev.error] || ("识别出错：" + ev.error), true);
   };
-  rec.onend = () => { if (FLW.on){ try { rec.start(); } catch(_){} } };
+  rec.onend = () => { if (FLW.on){ setTimeout(() => { if (FLW.on){ try { rec.start(); } catch(_){} } }, 260); } };
   try { rec.start(); } catch(err){ followStatus("启动失败：" + err.message, true); }
   FLW.rec = rec;
 }
@@ -3223,7 +3229,7 @@ document.addEventListener("keydown", e => {
 });
 try{ paintAccount(); }catch(_){}
 /* ---------- 跟读：麦克风监听 ---------- */
-const MIC = { stream:null, ctx:null, an:null, buf:null, raf:0, peak:0, err:"" };
+const MIC = { stream:null, ctx:null, an:null, buf:null, raf:0, peak:0, err:"", own:false };
 
 function micPanelShow(on){
   const p = $("micPanel");
@@ -3236,9 +3242,21 @@ function micSetLive(on){
   if (p) p.classList.toggle("live", !!on);
 }
 
-async function startMicMonitor(){
+async function startMicMonitor(force){
   micPanelShow(true);
   $("micEngine").textContent = (FLW.useLocal ? "本地 whisper" : "浏览器识别");
+
+  // 本地 whisper 已经在录音，直接复用它的流，绝不重复占用麦克风
+  if (FLW.useLocal && LASR.stream && !MIC.stream){
+    try{ attachAnalyser(LASR.stream); }catch(_){}
+    return;
+  }
+  // 浏览器识别：默认不抢麦克风（会和识别器抢设备，导致识别变迟钝）
+  if (!force && !MIC.stream){
+    $("micState").textContent = "点「检测」采一次电平";
+    $("micState").style.color = "#9aa0a6";
+    return;
+  }
   if (MIC.stream){ micSetLive(true); return; }
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
@@ -3248,10 +3266,23 @@ async function startMicMonitor(){
   }
   try{
     $("micState").textContent = "请求麦克风…";
-    MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } });
+    attachAnalyser(MIC.stream, true);
+  }catch(err){
+    MIC.err = err && err.message || "未知错误";
+    $("micState").textContent = "麦克风打不开：" + MIC.err;
+    $("micState").style.color = "#c0392b";
+    micSetLive(false);
+  }
+}
+
+function attachAnalyser(stream, own){
+  try{
+    if (MIC.an) return;
+    MIC.own = !!own;
     const AC = window.AudioContext || window.webkitAudioContext;
     MIC.ctx = new AC();
-    const src = MIC.ctx.createMediaStreamSource(MIC.stream);
+    const src = MIC.ctx.createMediaStreamSource(stream);
     MIC.an = MIC.ctx.createAnalyser();
     MIC.an.fftSize = 1024;
     MIC.buf = new Uint8Array(MIC.an.fftSize);
@@ -3284,9 +3315,9 @@ async function startMicMonitor(){
 
 function stopMicMonitor(){
   cancelAnimationFrame(MIC.raf); MIC.raf = 0;
-  try{ if (MIC.stream) MIC.stream.getTracks().forEach(t => t.stop()); }catch(_){}
+  try{ if (MIC.own && MIC.stream) MIC.stream.getTracks().forEach(t => t.stop()); }catch(_){}
   try{ if (MIC.ctx) MIC.ctx.close(); }catch(_){}
-  MIC.stream = null; MIC.ctx = null; MIC.an = null;
+  MIC.stream = null; MIC.ctx = null; MIC.an = null; MIC.own = false;
   micSetLive(false);
   micPanelShow(false);
 }
@@ -3310,6 +3341,11 @@ setInterval(() => {
   if (en) en.textContent = FLW.useLocal ? "本地 whisper" : "浏览器识别";
 }, 400);
 
+const micProbeBtn = $("micProbe");
+if (micProbeBtn) micProbeBtn.addEventListener("click", () => {
+  if (MIC.stream){ stopMicMonitor(); micPanelShow(true); $("micState").textContent = "点「检测」采一次电平"; $("micState").style.color = "#9aa0a6"; }
+  else startMicMonitor(true);
+});
 const micCloseBtn = $("micClose");
 if (micCloseBtn) micCloseBtn.addEventListener("click", () => { micPanelShow(false); });
 /* ---------- 双击段落就地修改 ---------- */
