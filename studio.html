@@ -823,7 +823,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1303";
+      window.__BUILD = "1130-1305";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2981,7 +2981,7 @@ async function ensureCloudWS(){
   if (CLOUD.ws || cloudStarting) return;
   cloudStarting = true;
   try{
-    const r = await fetch("/api/asr-token", { method:"POST" });
+    const r = await fetch("/api/asr-token", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ engine: "rtasr" }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok || !d.url) throw new Error(d.error || "云端识别不可用");
     openCloudWS(d);
@@ -2997,13 +2997,15 @@ function openCloudWS(d){
   const ws = new WebSocket(d.url);
   CLOUD.ws = ws;
   let started = false;
+  CLOUD.finalText = "";
+  CLOUD.interim = "";
 
   const sendFrame = (status, pcm16) => {
     if (ws.readyState !== 1) return;
     const payload = { data: { status, format: "audio/L16;rate=16000", encoding: "raw", audio: pcm16 ? b64FromBytes(new Uint8Array(pcm16.buffer)) : "" } };
     if (status === 0){
       payload.common = { app_id: d.appid };
-      payload.business = { language: "zh_cn", domain: "iat", accent: "mandarin", vad_eos: 1000, ptt: 1 };
+      payload.business = { language: "zh_cn", domain: "general", accent: "mandarin", vinfo: 1, vad_eos: 3000, speex_size: 0, ptt: 0 };
     }
     ws.send(JSON.stringify(payload));
   };
@@ -3016,15 +3018,29 @@ function openCloudWS(d){
 
   ws.onmessage = ev => {
     let msg; try{ msg = JSON.parse(ev.data); }catch(_){ return; }
-    if (msg.code && msg.code !== 0){ followStatus("云端识别出错：" + msg.message, true); return; }
-    const res = msg.data && msg.data.result;
-    if (!res || !res.ws) return;
+    if (msg.action === "error" || (msg.code && String(msg.code) !== "0")){
+      followStatus("云端识别出错：" + (msg.desc || msg.message || msg.code), true);
+      return;
+    }
+    if (msg.action !== "result") return;           // started / 心跳等忽略
+
+    let payload; try{ payload = JSON.parse(msg.data); }catch(_){ return; }
+    const st = payload.cn && payload.cn.st;
+    if (!st || !st.rt) return;
     let piece = "";
-    res.ws.forEach(w => (w.cw || []).forEach(c => { piece += c.w; }));
+    st.rt.forEach(r => (r.ws || []).forEach(w => (w.cw || []).forEach(c => { piece += c.w; })));
     if (!piece) return;
-    CLOUD.lastText = (CLOUD.lastText + piece).slice(-300);
+
+    if (String(st.type) === "0"){                  // 最终结果
+      CLOUD.finalText = (CLOUD.finalText + piece).slice(-400);
+      CLOUD.interim = "";
+    } else {
+      CLOUD.interim = piece;
+    }
+    CLOUD.lastText = (CLOUD.finalText + CLOUD.interim).slice(-400);
     CLOUD.gotResultAt = Date.now(); CLOUD.hadResult = true; CLOUD.lastVoiceAt = Date.now();
     FLW.transcript = CLOUD.lastText;
+
     const r2 = followLocate(CLOUD.lastText);
     if (r2.conf >= 0.45){
       FLW.ptr = r2.pos; FLW.lastConf = r2.conf; FLW.lastMoveAt = Date.now(); FLW.nextAt = 0;
