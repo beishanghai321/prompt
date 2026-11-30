@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>联系我们 · Arvea 直播提词工作台</title>
-<meta name="description" content="联系 Arvea 直播提词工作台：新年特惠咨询、预约演示、企业采购与定制。微信、邮箱与工作时间一览，工作日 24 小时内回复。" />
-<meta name="keywords" content="Arvea 联系,直播提词咨询,提词器演示,新年特惠" />
+<meta name="description" content="联系 Arvea 直播提词工作台：产品咨询、预约演示、企业采购与定制。邮箱 saler@arvea.cn，工作日 24 小时内回复。" />
+<meta name="keywords" content="Arvea 联系,直播提词咨询,提词器演示,企业采购" />
 <meta name="author" content="Arvea" />
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <link rel="canonical" href="https://prompt.arvea.cn/contact" />
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Arvea 直播提词工作台" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:title" content="联系我们 · Arvea 直播提词工作台" />
-<meta property="og:description" content="新年特惠咨询、预约演示、企业采购。工作日 24 小时内回复。" />
+<meta property="og:description" content="产品咨询、预约演示、企业采购。邮箱 saler@arvea.cn，工作日 24 小时内回复。" />
 <meta property="og:url" content="https://prompt.arvea.cn/contact" />
 <meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
 <meta property="og:image:type" content="image/jpeg" />
@@ -38,41 +38,52 @@ body{background:var(--canvas);color:var(--ink);font-family:var(--font);-webkit-f
 body.ready{opacity:1}body.leaving{opacity:0}
 .promo{display:flex;align-items:center;justify-content:center;gap:10px;height:44px;background:#0071e3;color:#fff;font-size:13.5px;font-weight:600;text-decoration:none}
 .promo:hover{background:#0077ed}
+.promo span{font-weight:500;opacity:.92}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:54px;padding:0 24px;background:rgba(251,251,253,.85);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
 .topbar .name{font-weight:600}.topbar .sub{color:var(--muted);font-size:13px}
 .topbar .sp{margin-left:auto;display:flex;gap:18px;font-size:13px}
 .topbar a{color:var(--ink-2);text-decoration:none}.topbar a:hover{color:var(--primary)}
-.wrap{max-width:900px;margin:0 auto;padding:56px 24px 80px;flex:1;width:100%}
-.crumbs{margin:0 0 22px;font-size:12.5px;color:var(--muted);display:flex;gap:8px}
+
+/* ---- 页头：居中，和首页同一个节奏 ---- */
+.hero{max-width:760px;margin:0 auto;padding:64px 24px 8px;text-align:center}
+.crumbs{display:flex;justify-content:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:22px}
 .crumbs a{color:var(--primary);text-decoration:none}
-h1{font-size:38px;line-height:1.25;letter-spacing:-.02em;font-weight:600;margin-bottom:12px}
-.lede{font-size:16px;color:var(--muted);margin-bottom:34px;max-width:42em}
-h2{font-size:21px;font-weight:600;margin:44px 0 14px;letter-spacing:-.01em}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 20px;transition:box-shadow .2s ease,transform .2s ease}
-.card:hover{box-shadow:0 10px 30px rgba(15,24,40,.07);transform:translateY(-1px)}
-.card .k{font-size:12px;letter-spacing:.1em;color:#9a9aa0;text-transform:uppercase}
-.card .v{font-size:17px;font-weight:600;margin:8px 0 6px;word-break:break-all}
-.card .d{font-size:13.5px;color:var(--muted);line-height:1.65}
-.card a{color:var(--primary);text-decoration:none;border-bottom:1px solid rgba(0,113,227,.25);font-size:13.5px}
-.card a:hover{border-bottom-color:var(--primary)}
-.offers{list-style:none;margin:6px 0 0}
-.offers li{position:relative;padding-left:20px;margin:10px 0;font-size:14.5px;color:var(--ink-2)}
-.offers li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--primary);opacity:.55}
-.note{background:#f5f8ff;border:1px solid #dbe7fb;border-radius:12px;padding:14px 16px;font-size:13.5px;color:#3a4a60;margin:18px 0}
-.cta{margin:36px 0 0;padding:20px 22px;background:#fff;border:1px solid #d7e6fb;border-radius:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.cta .t{flex:1;min-width:220px}
-.cta b{display:block;font-size:16px;margin-bottom:4px}
+.hero h1{font-size:40px;line-height:1.2;letter-spacing:-.025em;font-weight:600;margin-bottom:16px}
+.hero .lede{font-size:16px;color:var(--muted);max-width:30em;margin:0 auto;line-height:1.8}
+
+/* ---- 邮箱：唯一联系入口 ---- */
+.wrap{max-width:760px;margin:0 auto;padding:0 24px 40px;flex:1;width:100%}
+.mail{margin:36px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:34px 28px;text-align:center;transition:box-shadow .2s ease,transform .2s ease}
+.mail:hover{box-shadow:0 14px 40px rgba(15,24,40,.08);transform:translateY(-1px)}
+.mail .k{font-size:12px;letter-spacing:.14em;color:#9a9aa0;text-transform:uppercase}
+.mail .v{display:inline-block;margin:12px 0 10px;font-size:clamp(22px,3.4vw,30px);font-weight:600;letter-spacing:-.01em;color:var(--primary);text-decoration:none;border-bottom:2px solid rgba(0,113,227,.22);padding-bottom:2px;word-break:break-all}
+.mail .v:hover{border-bottom-color:var(--primary)}
+.mail .d{font-size:14px;color:var(--muted);max-width:34em;margin:0 auto}
+
+h2{font-size:20px;font-weight:600;margin:46px 0 14px;letter-spacing:-.01em;text-align:center}
+.qa{list-style:none;max-width:680px;margin:0 auto}
+.qa li{padding:16px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink-2)}
+.qa li:first-child{border-top:0}
+.qa b{display:block;margin-bottom:4px;color:var(--ink);font-weight:600}
+
+.cta{margin:40px auto 0;max-width:680px;padding:18px 20px;background:#fff;border:1px solid #d7e6fb;border-radius:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;text-align:center}
+.cta .t{flex:1;min-width:200px;text-align:left}
+.cta b{display:block;font-size:15.5px;margin-bottom:3px}
 .cta span{font-size:13.5px;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;background:var(--primary);color:#fff;font-size:14.5px;font-weight:600;text-decoration:none;transition:background .18s ease}
 .btn:hover{background:#0077ed}
-footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:#a1a1a6;display:flex;gap:14px;flex-wrap:wrap}
+footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:#a1a1a6;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 footer a{color:var(--primary);text-decoration:none;border-bottom:1px solid rgba(0,113,227,.25)}
 footer a:hover{border-bottom-color:var(--primary)}
+
 @media (max-width:760px){
-  h1{font-size:28px}.wrap{padding:32px 18px 60px}
-  .cards{grid-template-columns:1fr}
+  .hero{padding:34px 18px 4px}
+  .hero h1{font-size:28px}
+  .hero .lede{font-size:14.5px}
+  .wrap{padding:0 18px 32px}
+  .mail{padding:26px 18px;border-radius:16px}
   .topbar a{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
+  .promo span{display:none}
 }
 </style>
 <script type="application/ld+json">
@@ -89,11 +100,11 @@ footer a:hover{border-bottom-color:var(--primary)}
         "@type": "Organization",
         "name": "Arvea",
         "url": "https://prompt.arvea.cn/",
-        "email": "hello@arvea.cn",
+        "email": "saler@arvea.cn",
         "contactPoint": [{
           "@type": "ContactPoint",
           "contactType": "sales",
-          "email": "hello@arvea.cn",
+          "email": "saler@arvea.cn",
           "availableLanguage": ["zh-CN"]
         }]
       }
@@ -117,49 +128,30 @@ footer a:hover{border-bottom-color:var(--primary)}
   <span class="sp"><a href="index.html">首页</a><a href="studio.html">开始制作</a><a href="guide.html">使用说明</a></span>
 </div>
 
-<div class="wrap">
+<header class="hero">
   <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">联系我们</span></nav>
-
   <h1>联系我们</h1>
-  <p class="lede">想了解新年特惠、预约一场演示，或者谈企业采购与定制，用下面任一方式都可以——工作日 24 小时内回复。</p>
+  <p class="lede">产品咨询、预约演示、企业采购与定制，写信给我们就好——工作日 24 小时内回复。</p>
+</header>
 
-  <div class="cards">
-    <div class="card">
-      <div class="k">WeChat</div>
-      <div class="v">arvea2026</div>
-      <div class="d">加微信备注「提词」，我们会先发一份 3 分钟上手文档，再约时间。</div>
-    </div>
-    <div class="card">
-      <div class="k">Email</div>
-      <div class="v"><a href="mailto:hello@arvea.cn">hello@arvea.cn</a></div>
-      <div class="d">适合要发票、走合同、或需要多人协作方案的场景。</div>
-    </div>
-    <div class="card">
-      <div class="k">Demo</div>
-      <div class="v">预约演示</div>
-      <div class="d">带上你真实的一场脚本，20 分钟演示：导入、分段、中控落位、语音跟读。</div>
-    </div>
+<div class="wrap">
+  <div class="mail">
+    <div class="k">Email</div>
+    <a class="v" href="mailto:saler@arvea.cn">saler@arvea.cn</a>
+    <div class="d">请在邮件里简单写明场景：单人或双人直播、脚本格式、想解决的问题。带上一份真实脚本，我们能直接给出可用的配置建议。</div>
   </div>
 
-  <h2>新年特惠（前 10 名）</h2>
-  <ul class="offers">
-    <li>前 10 名用户：<b>首年服务费减免</b>，含全年脚本格式整理支持。</li>
-    <li>赠送一次「脚本体检」：把你现有 docx 按提词规范重排，不改一句原话。</li>
-    <li>可指定联系人，进专属群，新功能优先试用。</li>
-  </ul>
-  <div class="note">名额以实际咨询顺序为准，满 10 位即恢复常规方案。企业采购与定制需求不受名额限制，可单独沟通。</div>
-
   <h2>常见咨询</h2>
-  <ul class="offers">
-    <li><b>能不能离线用？</b>能。核心解析与提词完全在本机浏览器内运行；语音识别默认走云端，断网时会自动降级到本地离线模型。</li>
-    <li><b>脚本会不会外泄？</b>只有你主动勾选「AI 智能整理」时，才会把脚本文字发给 DeepSeek 用于分段与标题；不勾选就全程本地。</li>
+  <ul class="qa">
+    <li><b>能不能离线用？</b>核心解析与提词完全在本机浏览器内运行；语音识别默认走云端，断网时自动降级到本地离线模型。</li>
+    <li><b>脚本会不会外泄？</b>只有主动勾选「AI 智能整理」时，才会把脚本文字发给 DeepSeek 用于分段与标题；不勾选全程本地。</li>
     <li><b>支持几个人同时用？</b>一个链接即可，多人各自打开互不影响；历史脚本只存在各自电脑的浏览器里。</li>
   </ul>
 
   <div class="cta">
     <div class="t">
-      <b>先试用，再决定</b>
-      <span>不用注册也能体验基础功能；正式账号再享 AI 整理与全部额度。</span>
+      <b>先试用，再联系</b>
+      <span>不用注册也能体验基础功能，看过效果再谈具体需求。</span>
     </div>
     <a class="btn" href="studio.html">打开工作台 →</a>
   </div>
