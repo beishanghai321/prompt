@@ -256,8 +256,16 @@
   footer{
     position:relative;z-index:1;
     padding:4px 28px 18px;text-align:center;
-    font-size:12px;color:#a1a1a6;background:transparent;border:0;
+    font-size:12.5px;color:#a1a1a6;background:transparent;border:0;
   }
+  footer a{
+    color:var(--primary);text-decoration:none;
+    border-bottom:1px solid rgba(0,102,204,.25);
+    padding-bottom:1px;transition:border-color .18s ease,color .18s ease;
+  }
+  footer a:hover{color:#0052a3;border-bottom-color:var(--primary)}
+  footer i{font-style:normal;color:#c7c7cc;margin:0 9px}
+  footer span{color:#a1a1a6}
 
   @media (prefers-reduced-motion: reduce){
     .logo-wrap,h1,.lede,.cta,.facts,.eyebrow,.note{animation:none!important}
@@ -400,7 +408,7 @@
   </div>
 </div>
 <p class="seo-note">它是一个跑在浏览器里的<b>直播提词工具</b>：把 Word 脚本变成一句一行、按板块计时的中控提词屏，脚本在本机解析。<a href="about.html">了解它是什么、适合谁用 ›</a></p>
-<footer><a href="about.html">关于</a> · <a href="guide.html">使用说明</a> · <a href="script-template.html">脚本模板</a> · <a href="control-room.html">中控指南</a> · <a href="how-to-choose.html">选型指南</a> · <a href="docx-format.html">脚本规范</a> · Arvea 直播提词工作台</footer>
+<footer><a href="about.html">关于</a><i>·</i><a href="guide.html">使用说明</a><i>·</i><a href="script-template.html">脚本模板</a><i>·</i><a href="control-room.html">中控指南</a><i>·</i><a href="how-to-choose.html">选型指南</a><i>·</i><a href="docx-format.html">脚本规范</a><i>·</i><span>Arvea 直播提词工作台</span></footer>
 
 <script>
 /* 背景互动：光圈跟随 + 网状连线 */
