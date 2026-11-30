@@ -522,7 +522,7 @@ html.auth-pending{background:#fff}
   /* 全文视图：说话人列固定宽度，正文左边缘永远对齐，长标签用省略号收口 */
   /* 全文视图：说话人列用网格固定，正文左边缘恒定，长标签省略号收口 */
   .cues li.allcue .line{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:12px;align-items:start}
-  .cues li.allcue.solo .line{grid-template-columns:minmax(0,1fr)}
+  .cues li.allcue.solo .line{grid-template-columns:6.6em minmax(0,1fr)}
   .cues li.allcue .line > span:not(.say){
     min-width:0;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9em;
   }
@@ -826,7 +826,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1536";
+      window.__BUILD = "1130-1550";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -1534,7 +1534,7 @@ function renderAll(){
         ? (spkText.split(/[|｜]/).pop() || "").trim() || spkText
         : spkText;
       const badge = solo
-        ? ""                                                   // 单人脚本：不显示任何说话人标签
+        ? `<span class="sp zhubo" title="单人脚本">主播</span>`   // 单人脚本：统一标「主播」
         : (shortSpk ? `<span class="${pair[1]}" title="${esc(spkText)}">${esc(shortSpk)}</span>`
                     : `<span class="spk-empty"></span>`);
       const html = boldOn ? emphasize(esc(t)) : esc(t);
@@ -1580,11 +1580,14 @@ function renderRead(){
       `<button id="btnBlkMin">⏱ 改时长</button>` +
       `<button id="btnUndo" ${undoStack.length ? "" : "disabled"} style="margin-left:auto;${undoStack.length ? "" : "opacity:.45;cursor:default"}">↶ 撤回</button>` +
       `</div></li>`;
+    const soloView = isSoloScript();
     const firstSp = c.lines[0].sp;
-    const hasBadge = !!(SP[firstSp] && SP[firstSp][0]);
+    const hasBadge = soloView || !!(SP[firstSp] && SP[firstSp][0]);
     const inner = c.lines.map(ln=>{
       let badge = "";
-      if (ln.sp){
+      if (soloView){
+        badge = (ln.sp === "ctl" || ln.sp === "go") ? "" : `<span class="sp zhubo" title="单人脚本">主播</span>`;
+      } else if (ln.sp){
         const pair = SP[ln.sp] || ["",""];
         if (pair[0]) badge = `<span class="${pair[1]}">${pair[0]}</span>`;
       } else if (hasBadge){
