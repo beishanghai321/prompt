@@ -823,7 +823,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1251";
+      window.__BUILD = "1130-1258";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2956,45 +2956,61 @@ function engineLabel(kind){
 }
 
 /* 云端：讯飞 IAT 流式（签名 URL 由服务端签发） */
+/* 云端引擎：只在检测到人声时才建连（省额度），静音 25 秒自动断开 */
 async function startCloudEngine(){
   CLOUD.hadResult = false;
-  const r = await fetch("/api/asr-token", { method:"POST" });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.ok || !d.url) throw new Error(d.error || "云端识别不可用");
+  if (!CLOUD.stream){
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true } });
+    CLOUD.stream = stream;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    CLOUD.ctx = ctx;
+    const src = ctx.createMediaStreamSource(stream);
+    const node = ctx.createScriptProcessor(4096, 1, 1);
+    CLOUD.node = node;
+    node.onaudioprocess = cloudOnAudio;
+    src.connect(node); node.connect(ctx.destination);
+    CLOUD.lastVoiceAt = 0;
+    clearInterval(CLOUD.idleTimer);
+    CLOUD.idleTimer = setInterval(cloudIdleCheck, 5000);
+  }
+  $("micState").textContent = "监听中（云端 · 检测人声）";
+}
 
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount:1, echoCancellation:true, noiseSuppression:true } });
-  CLOUD.stream = stream;
-  const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-  CLOUD.ctx = ctx;
-  const src = ctx.createMediaStreamSource(stream);
-  const node = ctx.createScriptProcessor(4096, 1, 1);
-  CLOUD.node = node;
+let cloudStarting = false;
+async function ensureCloudWS(){
+  if (CLOUD.ws || cloudStarting) return;
+  cloudStarting = true;
+  try{
+    const r = await fetch("/api/asr-token", { method:"POST" });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok || !d.url) throw new Error(d.error || "云端识别不可用");
+    openCloudWS(d);
+  }catch(err){
+    cloudStarting = false;
+    if (!FLW.downgraded) downgradeEngine("云端不可用（" + (err && err.message || "未知") + "）");
+    return;
+  }
+  cloudStarting = false;
+}
 
+function openCloudWS(d){
   const ws = new WebSocket(d.url);
   CLOUD.ws = ws;
-  ws.binaryType = "arraybuffer";
   let started = false;
-  let seq = 0;
 
   const sendFrame = (status, pcm16) => {
     if (ws.readyState !== 1) return;
-    const audio = pcm16 ? b64FromBytes(new Uint8Array(pcm16.buffer)) : "";
-    const payload = {
-      data: { status, format: "audio/L16;rate=16000", encoding: "raw", audio }
-    };
+    const payload = { data: { status, format: "audio/L16;rate=16000", encoding: "raw", audio: pcm16 ? b64FromBytes(new Uint8Array(pcm16.buffer)) : "" } };
     if (status === 0){
       payload.common = { app_id: d.appid };
-      payload.business = { language: "zh_cn", domain: "iat", accent: "mandarin", vad_eos: 2000, ptt: 1, nunum: 0 };
+      payload.business = { language: "zh_cn", domain: "iat", accent: "mandarin", vad_eos: 2000, ptt: 1 };
     }
     ws.send(JSON.stringify(payload));
   };
 
   ws.onopen = () => {
-    CLOUD.ok = true;
-    clearTimeout(CLOUD.rotator);
-    CLOUD.rotator = setTimeout(() => { try{ ws.close(); }catch(_){} }, 55000);   // 讯飞约 60s 上限，提前换连接
-    sendFrame(0, null);
-    started = true;
+    CLOUD.ok = true; CLOUD.hadResult = false;
+    sendFrame(0, null); started = true;
     $("micState").textContent = "监听中（云端）";
   };
 
@@ -3007,7 +3023,7 @@ async function startCloudEngine(){
     res.ws.forEach(w => (w.cw || []).forEach(c => { piece += c.w; }));
     if (!piece) return;
     CLOUD.lastText = (CLOUD.lastText + piece).slice(-300);
-    CLOUD.gotResultAt = Date.now(); CLOUD.hadResult = true;
+    CLOUD.gotResultAt = Date.now(); CLOUD.hadResult = true; CLOUD.lastVoiceAt = Date.now();
     FLW.transcript = CLOUD.lastText;
     const r2 = followLocate(CLOUD.lastText);
     if (r2.conf >= 0.45){
@@ -3020,38 +3036,47 @@ async function startCloudEngine(){
 
   ws.onerror = () => { CLOUD.ok = false; };
   ws.onclose = () => {
-    CLOUD.ok = false;
-    clearTimeout(CLOUD.rotator);
+    if (CLOUD.ws !== ws) return;
     const had = CLOUD.hadResult;
-    stopCloudEngine();
+    CLOUD.ws = null; CLOUD.ok = false; started = false;
     if (!FLW.on) return;
-    // 讯飞单连接约 60 秒上限：有结果就无缝重连，不降级；一次都没出结果才算不可用
-    if (had || !FLW.downgraded){
-      if (had){ followStatus("云端自动续连…", false); setTimeout(() => { if (FLW.on && FLW.engine === "cloud") startCloudEngine().catch(() => { if (!FLW.downgraded) downgradeEngine("云端重连失败"); }); }, 120); }
-      else downgradeEngine("云端连接中断");
-    }
+    if (!had && !FLW.downgraded) downgradeEngine("云端连接中断");
   };
-
-  node.onaudioprocess = ev => {
-    if (!started || ws.readyState !== 1) return;
-    const inp = ev.inputBuffer.getChannelData(0);
-    const pcm = new Int16Array(inp.length);
-    for (let i = 0; i < inp.length; i++){
-      const s = Math.max(-1, Math.min(1, inp[i]));
-      pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
-    }
-    sendFrame(1, pcm);
-    seq++;
-    // 连续 3 秒没有任何识别结果 → 认为不可用，降级
-    if (!CLOUD.gotResultAt && Date.now() - (CLOUD.startedAt || (CLOUD.startedAt = Date.now())) > 6000){
-      downgradeEngine("云端 6 秒无结果");
-    }
-  };
-  CLOUD.startedAt = Date.now();
-  src.connect(node); node.connect(ctx.destination);
 }
 
+function cloudOnAudio(ev){
+  const inp = ev.inputBuffer.getChannelData(0);
+  let sum = 0;
+  for (let i = 0; i < inp.length; i += 4) sum += inp[i] * inp[i];
+  const rms = Math.sqrt(sum / Math.ceil(inp.length / 4));
+  const now = Date.now();
+  if (rms > 0.012) CLOUD.lastVoiceAt = now;      // 有人声
+
+  // 没人声就先不建连（不消耗额度）
+  if (!CLOUD.ws){ if (rms > 0.02) ensureCloudWS(); return; }
+  if (CLOUD.ws.readyState !== 1) return;
+
+  const pcm = new Int16Array(inp.length);
+  for (let i = 0; i < inp.length; i++){
+    const v = Math.max(-1, Math.min(1, inp[i]));
+    pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+  }
+  const payload = { data: { status: 1, format: "audio/L16;rate=16000", encoding: "raw", audio: b64FromBytes(new Uint8Array(pcm.buffer)) } };
+  try{ CLOUD.ws.send(JSON.stringify(payload)); }catch(_){}
+}
+
+function cloudIdleCheck(){
+  if (!FLW.on || FLW.engine !== "cloud") return;
+  if (!CLOUD.ws) return;
+  const idle = Date.now() - (CLOUD.lastVoiceAt || 0);
+  if (idle > 25000){
+    try{ CLOUD.ws.close(); }catch(_){}
+    CLOUD.ws = null;
+    $("micState").textContent = "空闲，已断开云端（省额度）";
+  }
+}
 function stopCloudEngine(){
+  clearInterval(CLOUD.idleTimer); CLOUD.idleTimer = 0; CLOUD.lastVoiceAt = 0;
   try{ if (CLOUD.ws && CLOUD.ws.readyState === 1) CLOUD.ws.send(JSON.stringify({ data:{ status:2, format:"audio/L16;rate=16000", encoding:"raw", audio:"" } })); }catch(_){}
   try{ if (CLOUD.ws) CLOUD.ws.close(); }catch(_){}
   try{ if (CLOUD.node) CLOUD.node.disconnect(); }catch(_){}
