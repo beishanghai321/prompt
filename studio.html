@@ -765,6 +765,27 @@ html.auth-pending{background:#fff}
   .flash{position:fixed;inset:0;pointer-events:none;display:none;box-shadow:inset 0 0 0 3px rgba(215,0,21,.35)}
   .flash.on{display:block;animation:soft 1.6s ease-in-out infinite}
   @keyframes soft{50%{opacity:.35}}
+  /* ---------- 跟读：麦克风监听 ---------- */
+  .micpanel{
+    position:fixed;right:22px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:48;
+    width:250px;background:rgba(255,255,255,.96);border:1px solid #e3e8ef;border-radius:14px;
+    box-shadow:0 12px 34px rgba(16,32,56,.14);overflow:hidden;
+    -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
+  }
+  .micpanel[hidden]{display:none}
+  .michead{
+    display:flex;align-items:center;gap:7px;height:26px;padding:0 8px 0 10px;
+    background:#f5f7fa;border-bottom:1px solid #eceff4;font-size:11.5px;color:#6e6e73;
+  }
+  .michead .mdot{width:7px;height:7px;border-radius:50%;background:#c7c7cc;flex:0 0 auto}
+  .micpanel.live .michead .mdot{background:#34c759;box-shadow:0 0 0 3px rgba(52,199,89,.18)}
+  .michead button{margin-left:auto;border:0;background:none;font-size:14px;line-height:1;color:#b6bcc4;cursor:pointer;padding:0 2px}
+  .micbar{height:6px;background:#eef1f5;margin:10px 10px 6px;border-radius:99px;overflow:hidden}
+  .micbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#34c759,#8fd14f 60%,#ffcc00);transition:width .08s linear}
+  .microws{padding:0 10px 10px;display:flex;flex-direction:column;gap:3px;font-size:11px;color:#6e6e73}
+  .microws div{display:flex;gap:6px;align-items:baseline}
+  .microws span{width:46px;flex:0 0 auto;color:#9aa0a6}
+  .microws b{font-weight:500;color:#1d1d1f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script>
 /* ---------- 会话守卫：先藏住页面，验证通过才显示 ---------- */
@@ -799,7 +820,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1127-1624";
+      window.__BUILD = "1130-1101";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -988,7 +1009,18 @@ html.auth-pending{background:#fff}
   </main>
 </section>
 
-  <!-- 给主播的临时提示（可拖动） -->
+  <!-- 跟读：麦克风监听 -->
+  <div class="micpanel" id="micPanel" hidden>
+    <div class="michead"><i class="mdot" id="micDot"></i><span>麦克风监听</span><button id="micClose" title="收起">×</button></div>
+    <div class="micbar"><i id="micBar"></i></div>
+    <div class="microws">
+      <div><span>引擎</span><b id="micEngine">—</b></div>
+      <div><span>状态</span><b id="micState">未开始</b></div>
+      <div><span>电平</span><b id="micLevel">—</b></div>
+      <div><span>置信</span><b id="micConf">—</b></div>
+      <div><span>最近听到</span><b id="micHeard">—</b></div>
+    </div>
+  </div>  <!-- 给主播的临时提示（可拖动） -->
   <div class="notepanel" id="notePanel" hidden>
     <div class="notehead" id="noteHead">
       <span class="grip" aria-hidden="true"></span>
@@ -2034,7 +2066,7 @@ function loadBlocks(blocks, key){
 }
 
 /* ================= 语音跟读（字面级定位，不依赖句意理解） ================= */
-const FLW = { on:false, rec:null, ptr:0, cue:-1, char:0, wait:0, pausedUntil:0, transcript:"", lastMoveAt:0, nextAt:0, farK:-1, farN:0 };
+const FLW = { on:false, rec:null, ptr:0, cue:-1, char:0, wait:0, pausedUntil:0, transcript:"", lastMoveAt:0, nextAt:0, farK:-1, farN:0, lastConf:0, useLocal:false };
 let followView = false;
 let allView = (localStorage.getItem("tyc_allview") !== "0");
 let FW_START = 0;
@@ -2490,6 +2522,7 @@ function followStatus(msg, warn){
 
 function stopFollow(){
   FLW.on = false;
+  try{ stopMicMonitor(); }catch(_){}
   try{ localAsrStop(); }catch(_){}
   if (FLW.rec){ try { FLW.rec.onend = null; FLW.rec.stop(); } catch(_){} FLW.rec = null; }
   $("btnFollow").classList.remove("on");
@@ -2850,7 +2883,7 @@ function localAsrInit(done, opts){
       if (!d.text) return;
       FLW.transcript = (FLW.transcript + d.text).slice(-400);
       const r = followLocate(FLW.transcript);
-      if (r.conf >= 0.45){ FLW.ptr = r.pos; FLW.lastMoveAt = Date.now(); FLW.nextAt = 0; followPaint(); followStatus("本地跟读 · 置信 " + Math.round(r.conf*100) + "%"); }
+      if (r.conf >= 0.45){ FLW.ptr = r.pos; FLW.lastConf = r.conf; FLW.lastMoveAt = Date.now(); FLW.nextAt = 0; followPaint(); followStatus("本地跟读 · 置信 " + Math.round(r.conf*100) + "%"); }
       else { followStatus("待命 · 本地识别没对上", true); }
       followStatus("本地识别 " + Math.round(d.ms) + "ms / " + LASR.chunkSec + "s 音频", false);
     }
@@ -2896,9 +2929,12 @@ function localAsrStop(){
   LASR.ctx = null; LASR.node = null; LASR.buf = []; LASR.bufLen = 0;
 }
 function startFollow(){
+  if (isGuest()){ followStatus("访客不可使用语音跟读，登录后可开启", true); return; }
   try{ followView = true; document.body.classList.add("allview"); FW_START = Date.now(); if (!FW) followBuild(); render(); paintClock();
     GLOBAL_RUN = false; GLOBAL_ACC = 0; startGlobalClock(); }catch(_){}
   const useLocal = /[?&]asr=local/.test(location.search) || asrPref() === "local";
+  FLW.useLocal = useLocal;
+  try{ startMicMonitor(); }catch(_){}
   if (useLocal){
     FLW.on = true; FLW.ptr = 0; FLW.cue = -1; FLW.transcript = ""; FLW.pausedUntil = 0;
     $("btnFollow").classList.add("on");
@@ -2922,7 +2958,7 @@ function startFollow(){
     for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
     FLW.transcript = txt;
     const r = followLocate(txt);
-    if (r.conf >= 0.45){ FLW.ptr = r.pos; FLW.lastMoveAt = Date.now(); FLW.nextAt = 0; followPaint(); followStatus("跟读中 · 置信 " + Math.round(r.conf * 100) + "%"); }
+    if (r.conf >= 0.45){ FLW.ptr = r.pos; FLW.lastConf = r.conf; FLW.lastMoveAt = Date.now(); FLW.nextAt = 0; followPaint(); followStatus("跟读中 · 置信 " + Math.round(r.conf * 100) + "%"); }
     else {
       followStatus("待命 · 没对上脚本（脱稿或识音不准）", true);
       fwAskAI(txt);                                  // 交给 DeepSeek 重排，异步
@@ -3186,6 +3222,96 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && $("accMask") && $("accMask").classList.contains("on")) closeAccount();
 });
 try{ paintAccount(); }catch(_){}
+/* ---------- 跟读：麦克风监听 ---------- */
+const MIC = { stream:null, ctx:null, an:null, buf:null, raf:0, peak:0, err:"" };
+
+function micPanelShow(on){
+  const p = $("micPanel");
+  if (!p) return;
+  p.hidden = !on;
+}
+
+function micSetLive(on){
+  const p = $("micPanel");
+  if (p) p.classList.toggle("live", !!on);
+}
+
+async function startMicMonitor(){
+  micPanelShow(true);
+  $("micEngine").textContent = (FLW.useLocal ? "本地 whisper" : "浏览器识别");
+  if (MIC.stream){ micSetLive(true); return; }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $("micState").textContent = "浏览器不支持录音";
+    $("micState").style.color = "#c0392b";
+    return;
+  }
+  try{
+    $("micState").textContent = "请求麦克风…";
+    MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    const AC = window.AudioContext || window.webkitAudioContext;
+    MIC.ctx = new AC();
+    const src = MIC.ctx.createMediaStreamSource(MIC.stream);
+    MIC.an = MIC.ctx.createAnalyser();
+    MIC.an.fftSize = 1024;
+    MIC.buf = new Uint8Array(MIC.an.fftSize);
+    src.connect(MIC.an);
+    micSetLive(true);
+    $("micState").textContent = "监听中";
+    $("micState").style.color = "";
+
+    const loop = () => {
+      if (!MIC.an) return;
+      MIC.an.getByteTimeDomainData(MIC.buf);
+      let sum = 0;
+      for (let i = 0; i < MIC.buf.length; i++){ const v = (MIC.buf[i] - 128) / 128; sum += v * v; }
+      const rms = Math.sqrt(sum / MIC.buf.length);
+      const lvl = Math.min(1, rms * 4.2);
+      const bar = $("micBar");
+      if (bar) bar.style.width = (lvl * 100).toFixed(1) + "%";
+      const lv = $("micLevel");
+      if (lv) lv.textContent = rms < 0.004 ? "静音" : (Math.round(20 * Math.log10(rms)) + " dB");
+      MIC.raf = requestAnimationFrame(loop);
+    };
+    loop();
+  }catch(err){
+    MIC.err = err && err.message || "未知错误";
+    $("micState").textContent = "麦克风打不开：" + MIC.err;
+    $("micState").style.color = "#c0392b";
+    micSetLive(false);
+  }
+}
+
+function stopMicMonitor(){
+  cancelAnimationFrame(MIC.raf); MIC.raf = 0;
+  try{ if (MIC.stream) MIC.stream.getTracks().forEach(t => t.stop()); }catch(_){}
+  try{ if (MIC.ctx) MIC.ctx.close(); }catch(_){}
+  MIC.stream = null; MIC.ctx = null; MIC.an = null;
+  micSetLive(false);
+  micPanelShow(false);
+}
+
+/* 面板刷新：把跟读的运行状态写上去 */
+setInterval(() => {
+  const p = $("micPanel");
+  if (!p || p.hidden) return;
+  const st = $("micState");
+  if (st && MIC.stream){
+    if (!FLW.on) st.textContent = "已停止";
+    else if (Date.now() < (FLW.pausedUntil || 0)) st.textContent = "手动操作中（暂停 3 秒）";
+    else st.textContent = "监听中";
+    st.style.color = "";
+  }
+  const cf = $("micConf");
+  if (cf) cf.textContent = (typeof FLW.lastConf === "number" && FLW.lastConf > 0) ? (Math.round(FLW.lastConf * 100) + "%") : "—";
+  const hd = $("micHeard");
+  if (hd) hd.textContent = (FLW.transcript || "").trim().slice(-18) || "—";
+  const en = $("micEngine");
+  if (en) en.textContent = FLW.useLocal ? "本地 whisper" : "浏览器识别";
+}, 400);
+
+const micCloseBtn = $("micClose");
+if (micCloseBtn) micCloseBtn.addEventListener("click", () => { micPanelShow(false); });
 /* ---------- 双击段落就地修改 ---------- */
 let INL = null;   // { bi, ci, gi, original, dirty }
 
