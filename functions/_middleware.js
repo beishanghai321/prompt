@@ -16,20 +16,13 @@ export async function onRequest(context) {
   const m = path.match(/^\/google([0-9a-zA-Z_-]{6,})\.html$/);
   if (m) {
     const token = m[1];
-    const body = `<!DOCTYPE html>
-<html>
-<head>
-<meta name="google-site-verification" content="${token}" />
-<meta charset="utf-8" />
-<title>google-site-verification=${token}</title>
-</head>
-<body>google-site-verification: google${token}.html</body>
-</html>`;
+    // Google 的验证文件内容就是这一行纯文本（不是 meta 标签），必须完全一致
+    const body = `google-site-verification: google${token}.html`;
     return new Response(body, {
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=300",
+        "Cache-Control": "public, max-age=60",
         "X-Robots-Tag": "noindex"
       }
     });
