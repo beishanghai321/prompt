@@ -368,7 +368,11 @@ html.auth-pending{background:#fff}
   #prompter.shown{opacity:1;transform:none}
   /* 历史 */
   .card.hist{margin-top:20px}
-  #hist{display:flex;flex-direction:column}
+  #hist{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:6px}
+  #hist::-webkit-scrollbar{width:8px}
+  #hist::-webkit-scrollbar-thumb{background:#d9d9df;border-radius:8px}
+  #hist::-webkit-scrollbar-thumb:hover{background:#c4c4cc}
+  #hist::-webkit-scrollbar-track{background:transparent}
   .hitem{
     display:flex;align-items:center;gap:14px;padding:13px 4px;cursor:pointer;
     border-top:1px solid var(--line);font-size:clamp(11px,1.45vh,14px);transition:.16s;
@@ -826,7 +830,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1550";
+      window.__BUILD = "1130-1610";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -1880,6 +1884,17 @@ function renderHist(){
       <span class="hmeta">${x.blockCount} 板块 · ${x.cues} 句</span>
       <button class="del" title="删除">×</button>
     </div>`).join("");
+
+  // 只露 5 行，其余用滚轮
+  requestAnimationFrame(() => {
+    const first = box.querySelector(".hitem");
+    if (first){
+      const rowH = first.getBoundingClientRect().height;
+      box.style.maxHeight = Math.round(rowH * 5) + "px";
+    } else {
+      box.style.maxHeight = "";
+    }
+  });
 
   box.querySelectorAll(".hitem").forEach(el => {
     const rec = getHist().find(x => x.id === el.dataset.id);
