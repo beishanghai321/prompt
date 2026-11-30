@@ -135,6 +135,7 @@
     transition:border-color .18s ease,box-shadow .18s ease;
   }
   .loginfield input:focus{border-color:#9fc6ee;box-shadow:0 0 0 3px rgba(0,113,227,.1)}
+  .loginfield input.typing{border-color:#0071e3;box-shadow:0 0 0 3px rgba(0,113,227,.12)}
   .loginerr{min-height:16px;font-size:12px;color:#d70015;margin:2px 0 10px}
   .loginbtn{
     width:100%;height:44px;border:0;border-radius:12px;background:var(--primary);
@@ -669,6 +670,26 @@ document.querySelectorAll('.topbar a[href$=".html"]').forEach(a => {
     return tsReady;
   }
 
+  /* ---------- 访客模式的「自动注入账号」动画 ---------- */
+  function typeInto(el, text, speed){
+    return new Promise((resolve) => {
+      if (!el) return resolve();
+      el.value = "";
+      el.classList.add("typing");
+      let i = 0;
+      const tick = () => {
+        if (i >= text.length){
+          el.classList.remove("typing");
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          return setTimeout(resolve, 120);
+        }
+        el.value = text.slice(0, ++i);
+        setTimeout(tick, speed + Math.random() * 30);     // 轻微随机，像手打
+      };
+      el.focus();
+      tick();
+    });
+  }
   async function mountTurnstile(){
     const box = document.getElementById("tsLogin");
     if (!box || tsWidget !== null) return;
@@ -725,6 +746,15 @@ document.querySelectorAll('.topbar a[href$=".html"]').forEach(a => {
   guestBtn.addEventListener("click", async () => {
     guestBtn.disabled = true; guestBtn.textContent = "正在进入…"; err.textContent = "";
     try{
+      // 先把演示账号「打」进输入框，再走访客通道
+      goBtn.disabled = true;
+      err.textContent = "";
+      await typeInto(user, "ArveaTest", 55);
+      await typeInto(pass, "匿名", 90);
+      err.textContent = "正在以访客身份进入…";
+      await new Promise(r => setTimeout(r, 260));
+      goBtn.disabled = false;
+
       await mountTurnstile();
       const tsTok2 = await turnstileFor();
       if (!tsTok2){ err.textContent = "正在加载人机验证，请稍候再点一次"; guestBtn.disabled = false; guestBtn.textContent = "以访客身份进入"; return; }
