@@ -49,7 +49,8 @@ body.ready{opacity:1}body.leaving{opacity:0}
 .crumbs{display:flex;justify-content:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:22px}
 .crumbs a{color:var(--primary);text-decoration:none}
 .hero h1{font-size:40px;line-height:1.2;letter-spacing:-.025em;font-weight:600;margin-bottom:16px}
-.hero .lede{font-size:16px;color:var(--muted);max-width:30em;margin:0 auto;line-height:1.8}
+.hero .lede{font-size:16px;color:var(--muted);max-width:34em;margin:0 auto;line-height:1.85;text-wrap:balance}
+.ln{display:block}
 
 /* ---- 邮箱：唯一联系入口 ---- */
 .wrap{max-width:760px;margin:0 auto;padding:0 24px 40px;flex:1;width:100%}
@@ -58,7 +59,7 @@ body.ready{opacity:1}body.leaving{opacity:0}
 .mail .k{font-size:12px;letter-spacing:.14em;color:#9a9aa0;text-transform:uppercase}
 .mail .v{display:inline-block;margin:12px 0 10px;font-size:clamp(22px,3.4vw,30px);font-weight:600;letter-spacing:-.01em;color:var(--primary);text-decoration:none;border-bottom:2px solid rgba(0,113,227,.22);padding-bottom:2px;word-break:break-all}
 .mail .v:hover{border-bottom-color:var(--primary)}
-.mail .d{font-size:14px;color:var(--muted);max-width:34em;margin:0 auto}
+.mail .d{font-size:14px;color:var(--muted);max-width:42em;margin:0 auto;line-height:1.85}\n.mail .d .ln{margin-top:2px}
 
 h2{font-size:20px;font-weight:600;margin:46px 0 14px;letter-spacing:-.01em;text-align:center}
 .qa{list-style:none;max-width:680px;margin:0 auto}
@@ -131,14 +132,14 @@ footer a:hover{border-bottom-color:var(--primary)}
 <header class="hero">
   <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">联系我们</span></nav>
   <h1>联系我们</h1>
-  <p class="lede">产品咨询、预约演示、企业采购与定制，写信给我们就好——工作日 24 小时内回复。</p>
+  <p class="lede">产品咨询、预约演示、企业采购与定制，写信给我们就好<span class="ln">——工作日 24 小时内回复</span></p>
 </header>
 
 <div class="wrap">
   <div class="mail">
     <div class="k">Email</div>
     <a class="v" href="mailto:saler@arvea.cn">saler@arvea.cn</a>
-    <div class="d">请在邮件里简单写明场景：单人或双人直播、脚本格式、想解决的问题。带上一份真实脚本，我们能直接给出可用的配置建议。</div>
+    <div class="d">请在邮件里简单写明场景：单人或双人直播、脚本格式、想解决的问题。<span class="ln">带上真实脚本更好，我们能直接给出可用的配置建议。</span></div>
   </div>
 
   <h2>常见咨询</h2>
