@@ -823,7 +823,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1148";
+      window.__BUILD = "1130-1200";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2866,7 +2866,7 @@ async function askLocalAsr(){
   };
 }
 /* ---------- 本地 ASR 引擎（whisper-tiny，离线，可选） ---------- */
-const LASR = { worker:null, ctx:null, node:null, stream:null, ready:false, buf:[], bufLen:0, sr:16000, chunkSec:2.5, overlapSec:0.5, id:0 };
+const LASR = { worker:null, ctx:null, node:null, stream:null, ready:false, buf:[], bufLen:0, sr:16000, chunkSec:1.6, overlapSec:0.35, id:0, backend:"wasm" };
 
 function localAsrInit(done, opts){
   opts = opts || {};
@@ -2876,7 +2876,7 @@ function localAsrInit(done, opts){
   LASR.worker.onmessage = e => {
     const d = e.data || {};
     if (d.type === "progress"){ if (opts.onProgress) opts.onProgress(d.file, d.pct); }
-    if (d.type === "ready"){ clearTimeout(LASR.guard); LASR.ready = true; done && done(); }
+    if (d.type === "ready"){ clearTimeout(LASR.guard); LASR.ready = true; LASR.backend = d.backend || "wasm"; done && done(); }
     if (d.type === "error"){
       followStatus("本地识别出错：" + d.message, true);
       const errBox = $("asrErr");
@@ -2892,7 +2892,7 @@ function localAsrInit(done, opts){
       const r = followLocate(FLW.transcript);
       if (r.conf >= 0.45){ FLW.ptr = r.pos; FLW.lastConf = r.conf; FLW.lastMoveAt = Date.now(); FLW.nextAt = 0; followPaint(); followStatus("本地跟读 · 置信 " + Math.round(r.conf*100) + "%"); }
       else { followStatus("待命 · 本地识别没对上", true); }
-      followStatus("本地识别 " + Math.round(d.ms) + "ms / " + LASR.chunkSec + "s 音频", false);
+      followStatus("本地识别 " + Math.round(d.ms) + "ms / " + LASR.chunkSec + "s 音频 / " + (LASR.backend === "webgpu" ? "WebGPU" : "CPU"), false);
     }
   };
   LASR.worker.onerror = ev => followStatus("本地模型加载失败：" + (ev.message || "worker error"), true);
@@ -2917,6 +2917,10 @@ async function localAsrStart(){
     const need = Math.floor(LASR.sr * LASR.chunkSec);
     if (LASR.bufLen < need) return;
 
+    // 静音快判：能量过低就不送推理，只推进缓冲区
+    let rmsSum = 0;
+    for (let i = 0; i < inp.length; i += 8) rmsSum += inp[i] * inp[i];
+    const rms = Math.sqrt(rmsSum / Math.ceil(inp.length / 8));
     const all = new Float32Array(LASR.bufLen);
     let off = 0;
     for (const b of LASR.buf){ all.set(b, off); off += b.length; }
@@ -2924,6 +2928,7 @@ async function localAsrStart(){
     const keep = all.slice(Math.floor(LASR.sr * (LASR.chunkSec - LASR.overlapSec)));
     LASR.buf = [keep]; LASR.bufLen = keep.length;
 
+    if (rms < 0.006){ return; }          // 静音分片不送推理，省一半以上 CPU
     LASR.worker.postMessage({ type:"audio", id:++LASR.id, pcm: chunk }, [chunk.buffer]);
   };
   src.connect(node);
@@ -3246,7 +3251,7 @@ function micSetLive(on){
 
 async function startMicMonitor(force){
   micPanelShow(true);
-  $("micEngine").textContent = (FLW.useLocal ? "本地 whisper" : "浏览器识别");
+  $("micEngine").textContent = FLW.useLocal ? ("本地 whisper · " + (LASR.backend === "webgpu" ? "WebGPU" : "CPU")) : "浏览器识别";
 
   // 本地 whisper 已经在录音，直接复用它的流，绝不重复占用麦克风
   if (FLW.useLocal && LASR.stream && !MIC.stream){
@@ -3340,7 +3345,7 @@ setInterval(() => {
   const hd = $("micHeard");
   if (hd) hd.textContent = (FLW.transcript || "").trim().slice(-18) || "—";
   const en = $("micEngine");
-  if (en) en.textContent = FLW.useLocal ? "本地 whisper" : "浏览器识别";
+  if (en) en.textContent = FLW.useLocal ? ("本地 whisper · " + (LASR.backend === "webgpu" ? "WebGPU" : "CPU")) : "浏览器识别";
 }, 400);
 
 const micProbeBtn = $("micProbe");
