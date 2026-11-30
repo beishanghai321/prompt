@@ -821,7 +821,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1440";
+      window.__BUILD = "1130-1448";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2532,10 +2532,19 @@ function stopFollow(){
   try{ localAsrStop(); }catch(_){}
   if (FLW.rec){ try { FLW.rec.onend = null; FLW.rec.stop(); } catch(_){} FLW.rec = null; }
   $("btnFollow").classList.remove("on");
-  try{ followView = false; document.body.classList.toggle("allview", allView); pauseGlobalClock(); clearInterval(fwClockTimer); fwClockTimer = null; render(); paintClock(); }catch(_){}
+  try{
+    followView = false;
+    if (typeof FLW.prevAllView === "boolean"){       // 还原成进入跟读前的视图
+      allView = FLW.prevAllView;
+      try{ localStorage.setItem("tyc_allview", allView ? "1" : "0"); }catch(_){}
+      FLW.prevAllView = null;
+    }
+    applyViewLabel();
+    pauseGlobalClock(); clearInterval(fwClockTimer); fwClockTimer = null; render(); paintClock();
+  }catch(_){}
   $("btnFollow").textContent = "跟读";
   followStatus("");
-  renderRead();
+  render();                     // 退出跟读后按当前视图恢复（全文仍是全文，分块仍是分块）
 }
 
 /* ---------- AI 生成标题（脚本首行常是文件名，不适合当标题） ---------- */
@@ -3220,6 +3229,7 @@ function startFollow(){
   if (!FW) followBuild();
   FLW.on = true; FLW.ptr = 0; FLW.cue = -1; FLW.transcript = ""; FLW.pausedUntil = 0;
   FLW.downgraded = false;
+  FLW.prevAllView = allView;                  // 记住进入前的视图，退出时还原
   $("btnFollow").classList.add("on");
   $("btnFollow").textContent = "■ 停止";
   try{ startMicMonitor(); }catch(_){}
