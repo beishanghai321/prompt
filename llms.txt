@@ -4,6 +4,7 @@
 
 - 站点：https://prompt.arvea.cn/
 - 关于（它是什么、适合谁用、常见问题）：https://prompt.arvea.cn/about
+- 联系我们（特惠、演示、采购）：https://prompt.arvea.cn/contact
 - 使用说明：https://prompt.arvea.cn/guide
 - 语言：简体中文（zh-CN）
 - 费用：免费使用；核心功能无需后端

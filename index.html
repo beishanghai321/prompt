@@ -67,6 +67,23 @@
     .fact{padding:18px 16px}
     h1{font-size:clamp(30px,9vw,44px)}
   }
+  /* ---------- 顶部条幅（Apple 式促销条） ---------- */
+  .promo{
+    position:relative;z-index:6;display:flex;align-items:center;justify-content:center;gap:10px;
+    height:0;opacity:0;overflow:hidden;text-decoration:none;
+    background:#0071e3;color:#fff;font-size:13.5px;font-weight:600;letter-spacing:.01em;
+    transition:height .5s cubic-bezier(.16,1,.3,1),opacity .35s ease;
+  }
+  .promo.on{height:44px;opacity:1}
+  .promo b{font-weight:700}
+  .promo .promo-a{font-weight:500;opacity:.92}
+  .promo:hover{background:#0077ed}
+  @media (max-width:760px){
+    .promo{font-size:12.5px;gap:8px}
+    .promo .promo-a{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .promo{transition:none} }
+
   /* ---------- 背景：底部蓝色薄雾 + 网状连线 ---------- */
   .bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
   .bg .wash{
@@ -334,6 +351,10 @@
   <div class="glow" id="glow"></div>
 </div>
 
+<a class="promo" id="promo" href="contact.html" aria-label="前 10 名用户享新年特惠，了解详情">
+  <b>前 10 名用户享新年特惠</b><span class="promo-a">立即咨询 ›</span>
+</a>
+
 <div class="topbar">
   <span class="mark"></span>
   <span class="name">Arvea</span>
@@ -411,7 +432,7 @@
   </div>
 </div>
 <p class="seo-note">跑在浏览器里的<b>直播提词工具</b>：Word 脚本变成一句一行、按板块计时的中控提词屏。<a href="about.html">了解它是什么、适合谁用<span class="arw">›</span></a></p>
-<footer><a href="about.html">关于</a><i>·</i><a href="guide.html">使用说明</a><i>·</i><a href="script-template.html">脚本模板</a><i>·</i><a href="control-room.html">中控指南</a><i>·</i><a href="how-to-choose.html">选型指南</a><i>·</i><a href="docx-format.html">脚本规范</a><i>·</i><span>Arvea 直播提词工作台</span></footer>
+<footer><a href="about.html">关于</a><i>·</i><a href="contact.html">联系我们</a><i>·</i><a href="guide.html">使用说明</a><i>·</i><a href="script-template.html">脚本模板</a><i>·</i><a href="control-room.html">中控指南</a><i>·</i><a href="how-to-choose.html">选型指南</a><i>·</i><a href="docx-format.html">脚本规范</a><i>·</i><span>Arvea 直播提词工作台</span></footer>
 
 <script>
 /* 背景互动：光圈跟随 + 网状连线 */
@@ -702,5 +723,14 @@ document.querySelectorAll('.topbar a[href$=".html"]').forEach(a => {
     try{ history.replaceState(null, "", location.pathname + location.hash); }catch(_){}
   }
 })();
+</script><script>
+  /* 条幅：页面加载完成后展开 */
+  (function(){
+    var el = document.getElementById("promo");
+    if (!el) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { el.classList.add("on"); return; }
+    setTimeout(function(){ el.classList.add("on"); }, 300);
+  })();
 </script></body>
 </html>
