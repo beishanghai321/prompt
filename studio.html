@@ -823,7 +823,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1200";
+      window.__BUILD = "1130-1202";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2872,7 +2872,7 @@ function localAsrInit(done, opts){
   opts = opts || {};
   if (LASR.ready){ done && done(); return; }
   /* 静默模式不写任何页面提示 */
-  LASR.worker = new Worker("assets/asr/whisper-worker.js");
+  LASR.worker = new Worker("assets/asr/whisper-worker-v2.js?v=2");
   LASR.worker.onmessage = e => {
     const d = e.data || {};
     if (d.type === "progress"){ if (opts.onProgress) opts.onProgress(d.file, d.pct); }
