@@ -5,7 +5,7 @@
 <meta name="google-site-verification" content="b2eG_7wgUNd6o7n81xDLYXKqUCAJsV0KQaZJ9VHylcc" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Arvea 直播提词工作台 · Word 脚本一键变提词屏，AI 自动分段</title>
-<meta name="description" content="把 Word 直播脚本拖进浏览器，自动拆成「一句一行、标明谁在说」的中控提词屏：按板块倒计时、中控配合落到对应台词、AI 智能整理自动分段与起标题、语音跟读开口即定位。本地解析，不上传脚本。" />
+<meta name="description" content="把 Word 直播脚本拖进浏览器，自动拆成「一句一行、标明谁在说」的中控提词屏：按板块倒计时、中控配合落到对应台词、AI 智能整理自动分段与起标题、语音跟读开口即定位。" />
 <meta name="keywords" content="直播提词,提词器,中控提词,直播脚本,提词工作台,AI 提词,语音跟读,docx 转提词,直播话术,带货脚本" />
 <meta name="author" content="Arvea" />
 <meta name="robots" content="index,follow,max-image-preview:large" />
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="Arvea 直播提词工作台" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:title" content="Arvea 直播提词工作台 · 让每一句话，都在该说的时候出现" />
-<meta property="og:description" content="Word 脚本一键变提词屏：自动分板块、标明说话人、按板块计时；AI 智能整理自动分段起标题，中控动作排到该执行的那一句；语音跟读开口即定位。本地解析，脚本不上传。" />
+<meta property="og:description" content="Word 脚本一键变提词屏：自动分板块、标明说话人、按板块计时；AI 智能整理自动分段起标题，中控动作排到该执行的那一句；语音跟读开口即定位。上传。" />
 <meta property="og:url" content="https://prompt.arvea.cn/" />
 <meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
 <meta property="og:image:type" content="image/jpeg" />
@@ -132,12 +132,16 @@
   /* ---------- 一句话说明 ---------- */
   .seo-note{
     position:relative;z-index:2;                 /* 必须抬到背景光晕之上 */
-    max-width:900px;margin:0 auto 18px;padding:0 24px;text-align:left;
-    font-size:13.5px;line-height:1.8;color:#4b4b50;
+    max-width:900px;margin:0 auto 20px;padding:0 24px;text-align:left;
   }
-  .seo-note b{color:var(--ink);font-weight:600}
-  .seo-note a{color:var(--primary);text-decoration:none;border-bottom:1px solid rgba(0,102,204,.25);white-space:nowrap}
-  .seo-note a:hover{border-bottom-color:var(--primary)}
+  .seo-note p{font-size:13.5px;line-height:1.75;color:#4b4b50;margin:0}
+  .seo-note a{
+    display:inline-flex;align-items:center;gap:4px;margin-top:6px;
+    font-size:13.5px;line-height:1.6;color:var(--primary);text-decoration:none;
+    border-bottom:1px solid rgba(0,102,204,.25);transition:border-color .18s ease,color .18s ease;
+  }
+  .seo-note a:hover{color:#0052a3;border-bottom-color:var(--primary)}
+  .seo-note .arw{opacity:.7}
   /* ---------- 顶栏 ---------- */
   .topbar{
     position:sticky;top:0;z-index:5;
@@ -304,7 +308,7 @@
       "isAccessibleForFree": true,
       "description": "导入 docx 脚本，自动拆分为一句一行的提词；按板块倒计时、显示中控配合动作、AI 智能整理分段与标题、语音跟读高亮跟读。",
       "featureList": [
-        "docx 脚本拖拽导入，本地解析",
+        "docx 脚本拖拽导入，浏览器内解析",
         "按环节/时间轴自动分板块并计时",
         "识别说话人，一句一行，关键数字加粗",
         "中控配合动作指派到对应台词",
@@ -355,7 +359,7 @@
     <a class="link" href="guide.html">看看怎么用 ›</a>
   </div>
 
-  <p class="note">脚本默认只在本机处理；开启「AI 智能整理」时，仅把脚本文字发给 DeepSeek 用于分段与标题。</p>
+  <p class="note">开启「AI 智能整理」时，会把脚本文字发给 DeepSeek 用于分段与起标题。</p>
 </main>
 
 <div class="facts">
@@ -364,7 +368,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 005.5 20h13a1.5 1.5 0 001.5-1.5V16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <b>拖 docx 就解析</b>
-    <span>本地读取，松手即出结果；说话人、板块、时长自动认。</span>
+    <span>浏览器内读取，松手即出结果；说话人、板块、时长自动认。</span>
   </div>
   <div class="fact">
     <div class="ico">
@@ -403,7 +407,10 @@
     </form>
   </div>
 </div>
-<p class="seo-note">它是一个跑在浏览器里的<b>直播提词工具</b>：把 Word 脚本变成一句一行、按板块计时的中控提词屏，脚本在本机解析。<a href="about.html">了解它是什么、适合谁用 ›</a></p>
+<div class="seo-note">
+    <p>跑在浏览器里的<b>直播提词工具</b>：Word 脚本变成一句一行、按板块计时的中控提词屏。</p>
+    <a href="about.html">了解它是什么、适合谁用<span class="arw">›</span></a>
+  </div>
 <footer><a href="about.html">关于</a><i>·</i><a href="guide.html">使用说明</a><i>·</i><a href="script-template.html">脚本模板</a><i>·</i><a href="control-room.html">中控指南</a><i>·</i><a href="how-to-choose.html">选型指南</a><i>·</i><a href="docx-format.html">脚本规范</a><i>·</i><span>Arvea 直播提词工作台</span></footer>
 
 <script>
