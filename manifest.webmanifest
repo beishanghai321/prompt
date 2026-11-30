@@ -9,6 +9,6 @@
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "/assets/logo-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "/assets/logo-mark-v2.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }
