@@ -826,7 +826,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1526";
+      window.__BUILD = "1130-1536";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -3890,7 +3890,17 @@ function stopGlobalClock(){
 /* ---------- 脚本形态：单人 / 多人 ---------- */
 function scriptSpeakers(){
   const set = new Set();
-  BLOCKS.forEach(b => b.cues.forEach(c => { if (c[0]) set.add(String(c[0]).trim()); }));
+  BLOCKS.forEach(b => {
+    const bn = String(b.name || "").trim();
+    b.cues.forEach(c => {
+      const raw = String(c[0] || "").trim();
+      if (!raw) return;
+      if (/\d+\s*[-—–~至]\s*\d+\s*分钟/.test(raw)) return;      // 「0-5 分钟 | xx」这种时间标签不算人物
+      const short = raw.split(/[|｜]/).pop().trim() || raw;
+      if (bn && (short === bn || raw === bn)) return;           // 与板块名相同，说明是板块标签
+      set.add(short);
+    });
+  });
   return [...set].filter(Boolean);
 }
 function isSoloScript(){
