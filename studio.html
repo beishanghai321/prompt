@@ -823,7 +823,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1130-1309";
+      window.__BUILD = "1130-1319";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -2949,7 +2949,7 @@ function enginePref(){
 }
 function setEnginePref(v){ try{ localStorage.setItem(ENGINE_KEY, v); }catch(_){} }
 
-const CLOUD = { engine:"rtasr", triedIat:false, ws:null, ctx:null, stream:null, node:null, ok:false, frames:0, lastText:"", gotResultAt:0, hadResult:false, rotator:0 };
+const CLOUD = { engine:"rtasr-llm", triedIat:false, proto:"llm", ws:null, ctx:null, stream:null, node:null, ok:false, frames:0, lastText:"", gotResultAt:0, hadResult:false, rotator:0 };
 
 function engineLabel(kind){
   return kind === "cloud" ? "云端流式" : kind === "browser" ? "浏览器识别" : "本地 whisper";
@@ -2980,11 +2980,13 @@ let cloudStarting = false;
 async function ensureCloudWS(){
   if (CLOUD.ws || cloudStarting) return;
   cloudStarting = true;
-  const wantEngine = CLOUD.engine || "rtasr";
+  const wantEngine = CLOUD.engine || "rtasr-llm";
   try{
     const r = await fetch("/api/asr-token", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ engine: wantEngine }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok || !d.url) throw new Error(d.error || "云端识别不可用");
+    CLOUD.proto = (d.engine === "rtasr-llm") ? "llm" : "json";
+    CLOUD.uuid = d.uuid || "";
     openCloudWS(d);
   }catch(err){
     cloudStarting = false;
@@ -3013,12 +3015,32 @@ function openCloudWS(d){
 
   ws.onopen = () => {
     CLOUD.ok = true; CLOUD.hadResult = false;
-    sendFrame(0, null); started = true;
-    $("micState").textContent = "监听中（云端）";
+    if (CLOUD.proto === "json") sendFrame(0, null);
+    started = true;
+    $("micState").textContent = CLOUD.proto === "llm" ? "监听中（云端 · 大模型版）" : "监听中（云端 · 听写）";
   };
 
   ws.onmessage = ev => {
     let msg; try{ msg = JSON.parse(ev.data); }catch(_){ return; }
+
+    /* --- 大模型版 --- */
+    if (CLOUD.proto === "llm"){
+      if (msg.msg_type === "result" && msg.res_type === "frc"){
+        const desc = (msg.data && (msg.data.desc || (msg.data.detail && msg.data.detail.desc))) || "功能异常";
+        followStatus("云端识别异常：" + desc, true);
+        return;
+      }
+      const st = msg.data && msg.data.cn && msg.data.cn.st;
+      if (!st || !st.rt) return;
+      let piece = "";
+      st.rt.forEach(r => (r.ws || []).forEach(w => (w.cw || []).forEach(c => { piece += c.w; })));
+      if (!piece) return;
+      if (String(st.type) === "0"){ CLOUD.finalText = (CLOUD.finalText + piece).slice(-400); CLOUD.interim = ""; }
+      else { CLOUD.interim = piece; }
+      cloudApplyText();
+      return;
+    }
+
     if (msg.action === "error" || (msg.code && String(msg.code) !== "0")){
       const info = msg.desc || msg.message || String(msg.code);
       if ((CLOUD.engine || "rtasr") === "rtasr" && !CLOUD.triedIat){
@@ -3070,6 +3092,19 @@ function openCloudWS(d){
   };
 }
 
+function cloudApplyText(){
+  CLOUD.lastText = (CLOUD.finalText + CLOUD.interim).slice(-400);
+  CLOUD.gotResultAt = Date.now(); CLOUD.hadResult = true; CLOUD.lastVoiceAt = Date.now();
+  FLW.transcript = CLOUD.lastText;
+  const r2 = followLocate(CLOUD.lastText);
+  if (r2.conf >= 0.45){
+    FLW.ptr = r2.pos; FLW.lastConf = r2.conf; FLW.lastMoveAt = Date.now(); FLW.nextAt = 0;
+    followPaint(); followStatus("跟读中（云端） · 置信 " + Math.round(r2.conf * 100) + "%");
+  } else {
+    followStatus("待命 · 云端听到：" + CLOUD.lastText.slice(-12), true);
+  }
+}
+
 function cloudOnAudio(ev){
   const inp = ev.inputBuffer.getChannelData(0);
   let sum = 0;
@@ -3087,8 +3122,10 @@ function cloudOnAudio(ev){
     const v = Math.max(-1, Math.min(1, inp[i]));
     pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
   }
-  const payload = { data: { status: 1, format: "audio/L16;rate=16000", encoding: "raw", audio: b64FromBytes(new Uint8Array(pcm.buffer)) } };
-  try{ CLOUD.ws.send(JSON.stringify(payload)); }catch(_){}
+  try{
+    if (CLOUD.proto === "llm"){ CLOUD.ws.send(pcm.buffer); }
+    else { CLOUD.ws.send(JSON.stringify({ data: { status:1, format:"audio/L16;rate=16000", encoding:"raw", audio: b64FromBytes(new Uint8Array(pcm.buffer)) } })); }
+  }catch(_){}
 }
 
 function cloudIdleCheck(){
@@ -3102,6 +3139,11 @@ function cloudIdleCheck(){
   }
 }
 function stopCloudEngine(){
+  try{
+    if (CLOUD.ws && CLOUD.proto === "llm" && CLOUD.ws.readyState === 1){
+      CLOUD.ws.send(JSON.stringify({ end: true, sessionId: CLOUD.uuid || "" }));
+    }
+  }catch(_){}
   clearInterval(CLOUD.idleTimer); CLOUD.idleTimer = 0; CLOUD.lastVoiceAt = 0;
   try{ if (CLOUD.ws && CLOUD.ws.readyState === 1) CLOUD.ws.send(JSON.stringify({ data:{ status:2, format:"audio/L16;rate=16000", encoding:"raw", audio:"" } })); }catch(_){}
   try{ if (CLOUD.ws) CLOUD.ws.close(); }catch(_){}

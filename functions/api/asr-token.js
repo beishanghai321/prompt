@@ -103,12 +103,44 @@ async function hmacSha256Base64(secret, text) {
   return btoa(s);
 }
 
+/* ---------- 实时语音转写 · 大模型版（office-api-ast-dx.iflyaisol.com） ---------- */
+function utcStr(d) {
+  const p = (n) => String(n).padStart(2, "0");
+  // 固定 +0800 时区，格式 2025-09-04T15:38:07+0800
+  const t = new Date(d.getTime() + 8 * 3600 * 1000);
+  return `${t.getUTCFullYear()}-${p(t.getUTCMonth() + 1)}-${p(t.getUTCDate())}T${p(t.getUTCHours())}:${p(t.getUTCMinutes())}:${p(t.getUTCSeconds())}+0800`;
+}
+
+async function signLlmUrl(env, opts) {
+  const accessKeyId = env.XFYUN_API_KEY;
+  const accessKeySecret = env.XFYUN_API_SECRET;
+  const appId = env.XFYUN_APPID;
+  const uuid = (opts && opts.uuid) || crypto.randomUUID();
+  const params = {
+    accessKeyId,
+    appId,
+    uuid,
+    utc: utcStr(new Date()),
+    audio_encode: "pcm_s16le",
+    lang: (opts && opts.lang) || "autodialect",
+    samplerate: "16000"
+  };
+  const base = Object.keys(params).sort()
+    .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
+    .join("&");
+  const sig = await hmacSha1Base64(accessKeySecret, base);
+  const query = base + `&signature=${encodeURIComponent(sig)}`;
+  return {
+    url: `wss://office-api-ast-dx.iflyaisol.com/ast/communicate/v1?${query}`,
+    uuid, appId
+  };
+}
 export async function onRequestGet({ env }) {
   return json({
     ok: true,
     endpoint: "/api/asr-token",
     configured: !!(env && env.XFYUN_APPID && env.XFYUN_API_KEY && env.XFYUN_API_SECRET),
-    engines: ["rtasr", "iat"]
+    engines: ["rtasr-llm", "rtasr", "iat"]
   });
 }
 
@@ -121,10 +153,16 @@ export async function onRequestPost({ request, env }) {
 
   let body = {};
   try { body = await request.json(); } catch { body = {}; }
-  const engine = (body && body.engine) === "iat" ? "iat" : "rtasr";
+  const engine = ["iat", "rtasr"].includes(body && body.engine) ? body.engine : "rtasr-llm";
 
   const appid = env.XFYUN_APPID, apiKey = env.XFYUN_API_KEY, apiSecret = env.XFYUN_API_SECRET;
   if (!appid || !apiKey) return json({ ok: false, configured: false, error: "云端识别未配置" }, 503);
+
+  if (engine === "rtasr-llm") {
+    if (!apiKey || !apiSecret) return json({ ok: false, configured: false, error: "大模型版需要 APIKey + APISecret" }, 503);
+    const r = await signLlmUrl(env, { lang: (body && body.lang) || "autodialect" });
+    return json({ ok: true, engine, appid: r.appId, uuid: r.uuid, url: r.url, expiresIn: 300 }, 200, { "Cache-Control": "no-store" });
+  }
 
   if (engine === "rtasr") {
     const ts = String(Math.floor(Date.now() / 1000));
