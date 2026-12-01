@@ -20,3 +20,4 @@ User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://prompt.arvea.cn/sitemap.xml
+Sitemap: https://prompt.arvea.cn/sitemap.txt
