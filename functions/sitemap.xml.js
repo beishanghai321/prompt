@@ -55,7 +55,9 @@ function fallbackXml() {
     ["/two-host", "0.7", "monthly"],
     ["/ai-vs-teleprompter", "0.7", "monthly"],
     ["/how-to-choose", "0.7", "monthly"],
-    ["/docx-format", "0.7", "monthly"]
+    ["/docx-format", "0.7", "monthly"],
+    ["/compliance", "0.8", "monthly"],
+    ["/troubleshooting", "0.8", "monthly"]
   ];
   const rows = urls.map(([u, p, c]) =>
     `  <url><loc>https://prompt.arvea.cn${u}</loc><lastmod>${today}</lastmod><changefreq>${c}</changefreq><priority>${p}</priority></url>`

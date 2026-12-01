@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>保健品直播合规话术红线：哪些话不能说、怎么改 | Arvea</title>
+<meta name="description" content="保健品直播最容易踩的合规红线：涉及疾病治疗功能、替代药物、绝对化用语、疗效承诺。附违规说法与合规改写的对照表、开播前 8 条自查清单，可在提词脚本里直接用。" />
+<meta name="keywords" content="保健品直播,直播合规,话术红线,广告法,保健食品宣传,直播违禁词" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/compliance" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="保健品直播合规话术红线：哪些话不能说、怎么改" />
+<meta property="og:description" content="违规说法与合规改写对照表 + 开播前 8 条自查清单。" />
+<meta property="og:url" content="https://prompt.arvea.cn/compliance" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<meta name="google-site-verification" content="b2eG_7wgUNd6o7n81xDLYXKqUCAJsV0KQaZJ9VHylcc" />
+<link rel="icon" href="assets/logo-mark-v3.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="preload" href="assets/fonts/noto-site.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="assets/fonts/noto-v3.css" />
+<style>
+:root{--ink:#1d1d1f;--ink-2:#3a3a3c;--muted:#6e6e73;--line:#e6e6eb;--primary:#0066cc;--font:"Noto Sans SC","Noto Sans SC Fallback",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.75;opacity:0;transition:opacity .24s ease}
+body.ready{opacity:1}body.leaving{opacity:0}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:54px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+.topbar .name{font-weight:600}.topbar .sub{color:var(--muted);font-size:13px}
+.topbar .sp{margin-left:auto;display:flex;gap:18px;font-size:13px}
+.topbar a{color:var(--ink-2);text-decoration:none}.topbar a:hover{color:var(--primary)}
+.wrap{max-width:760px;margin:0 auto;padding:40px 24px 80px}
+.crumbs{margin:0 0 22px;font-size:12.5px;color:var(--muted);display:flex;gap:8px}
+.crumbs a{color:var(--primary);text-decoration:none}
+h1{font-size:34px;line-height:1.28;letter-spacing:-.02em;font-weight:600;margin-bottom:14px}
+.lede{font-size:15px;color:var(--muted);margin-bottom:26px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:38px 0 12px}
+h3{font-size:16.5px;font-weight:600;margin:24px 0 8px}
+p{margin:10px 0;font-size:15px;color:var(--ink-2)}
+ul,ol{margin:10px 0 10px 22px;color:var(--ink-2);font-size:15px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f7f9fc;font-weight:600}
+code{background:#f3f5f8;border-radius:5px;padding:1.5px 5px;font-size:13px}
+pre{background:#0f1828;color:#e6edf6;border-radius:12px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.7;margin:14px 0}
+pre code{background:none;color:inherit;padding:0}
+blockquote{border-left:3px solid #cfe0f4;background:#f7fbff;padding:10px 14px;margin:14px 0;color:var(--ink-2);font-size:14px}
+.warn{background:#fff7f5;border:1px solid #f6d9d2;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#6b3226;margin:16px 0}
+.note{background:#fbfaf5;border:1px solid #f0ead6;border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);margin:16px 0}
+.cta{margin:34px 0 10px;padding:18px 20px;border:1px solid #cfe2f6;background:#f6faff;border-radius:14px}
+.cta b{display:block;margin-bottom:6px}
+.cta a{color:var(--primary);text-decoration:none}
+.footlinks{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.footlinks a{color:var(--primary);text-decoration:none}
+@media (max-width:760px){h1{font-size:26px}h2{font-size:19px}.wrap{padding:26px 18px 60px}.topbar a{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}table{font-size:12.5px}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://prompt.arvea.cn/compliance#article",
+      "headline": "保健品直播合规话术红线：哪些话不能说、怎么改",
+      "description": "保健品直播最容易踩的合规红线：涉及疾病治疗功能、替代药物、绝对化用语、疗效承诺；附违规与合规改写对照表、开播前自查清单。",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "author": { "@type": "Organization", "name": "Arvea" },
+      "publisher": { "@type": "Organization", "name": "Arvea", "logo": { "@type": "ImageObject", "url": "https://prompt.arvea.cn/assets/logo-mark-v3.svg" } },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://prompt.arvea.cn/compliance" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://prompt.arvea.cn/compliance#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        { "@type": "Question", "name": "直播里说「有助于」就安全吗？", "acceptedAnswer": { "@type": "Answer", "text": "不一定。「有助于」只能用在批准证书载明的保健功能范围内，超出批准范围的功能表述同样属于虚假宣传。判断标准是产品批准证书上写了哪几项保健功能，只能照着说。" } },
+        { "@type": "Question", "name": "主播个人体验能不能讲？", "acceptedAnswer": { "@type": "Answer", "text": "可以讲使用感受，但不能出现疗效承诺，也不能用患者、医生、专家的名义或形象作证明。个人体验建议限定为口感、方便、坚持频率这类与功效无关的描述。" } },
+        { "@type": "Question", "name": "「本品不能代替药物」必须说吗？", "acceptedAnswer": { "@type": "Answer", "text": "保健食品广告应当显著标明「本品不能代替药物」。直播属于商业宣传场景，建议口播一次并在屏幕上常驻该提示，避免被认定为未显著标明。" } }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://prompt.arvea.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://prompt.arvea.cn/about" },
+        { "@type": "ListItem", "position": 3, "name": "合规话术红线", "item": "https://prompt.arvea.cn/compliance" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <span class="name">Arvea</span><span class="sub">提词工作台</span>
+  <span class="sp"><a href="index.html">首页</a><a href="studio.html">开始制作</a><a href="guide.html">使用说明</a></span>
+</div>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">合规话术红线</span></nav>
+
+  <h1>保健品直播合规话术红线：哪些话不能说、怎么改</h1>
+  <p class="lede">不是教你绕，而是把该避的雷提前从脚本里删掉——直播间的每一句话都在镜头前留痕，事后解释成本远高于事前改稿。</p>
+
+  <h2>三条法律底线</h2>
+  <ol>
+    <li><b>不得涉及疾病预防、治疗功能</b>。保健食品不是药品，任何"治什么病""防什么病"的表述都越线。</li>
+    <li><b>不得声称可以替代药物</b>。包括暗示"吃了就不用吃药""可以停药"。</li>
+    <li><b>应当显著标明「本品不能代替药物」</b>。这是保健食品广告的强制性提示。</li>
+  </ol>
+  <div class="warn">这三条不是平台规则，是《广告法》《食品安全法》层面的要求。违规的后果包括行政处罚、平台下架、以及消费者主张欺诈索赔。脚本里出现这类表述，建议直接删除，不要试图用"个人观点"包装。</div>
+
+  <h2>高频红线词：先做一次全量替换</h2>
+  <p>下面这些词在保健品语境里几乎一定会被判定为违规或高风险，建议先在脚本里搜一遍、全部改掉：</p>
+  <table>
+    <thead><tr><th style="width:34%">类别</th><th>典型词</th></tr></thead>
+    <tbody>
+      <tr><td>疾病治疗</td><td>治疗、治愈、根治、痊愈、药到病除、专治、主治</td></tr>
+      <tr><td>疾病预防</td><td>预防、防止、抗癌、防癌、抗肿瘤、降血糖/降血压（作为功效承诺时）</td></tr>
+      <tr><td>疗效承诺</td><td>见效快、三天见效、一个疗程、疗效显著、有效率 90%</td></tr>
+      <tr><td>安全性承诺</td><td>无副作用、绝对安全、纯天然无毒、没有任何不良反应</td></tr>
+      <tr><td>绝对化用语</td><td>最好、第一、顶级、国家级、独一无二、全网最低</td></tr>
+      <tr><td>权威背书</td><td>专家推荐、医生指定、三甲医院同款、临床验证（无资质时）</td></tr>
+      <tr><td>替代药物</td><td>代替吃药、停药、不用去医院、比药还管用</td></tr>
+    </tbody>
+  </table>
+
+  <h2>违规说法 → 合规改写（对照表）</h2>
+  <table>
+    <thead><tr><th style="width:40%">❌ 不能这么说</th><th>✅ 可以这么说</th></tr></thead>
+    <tbody>
+      <tr><td>吃了这个，血糖就降下来了</td><td>它批准的保健功能是「有助于维持血糖健康水平」，日常调养可以搭配着来，血糖问题还是要按医嘱管理</td></tr>
+      <tr><td>咳嗽老不好，吃它就好了</td><td>咳嗽超过两周不见好，建议先去医院查清楚；日常可以注意室内湿度和饮水</td></tr>
+      <tr><td>坚持吃三个疗程，效果特别明显</td><td>保健食品不按"疗程"讲，按说明书建议的用量和周期吃就行，别自己加量</td></tr>
+      <tr><td>纯天然，没有副作用，老人小孩都能吃</td><td>它的适宜人群和不适宜人群都写在标签上，服用前请对照；正在吃药的人请先咨询医生</td></tr>
+      <tr><td>很多医生都推荐这个</td><td>（删除此类表述）产品的资质是国食健注 G××××××××，你可以自己在国家平台查</td></tr>
+      <tr><td>比吃药管用，能替代药物</td><td>它不能代替药物。正在服药的人不要自行停药或减量</td></tr>
+    </tbody>
+  </table>
+  <div class="note">改写的核心不是换词，而是<b>把"承诺结果"改成"说明边界"</b>：说清批准的功能范围、说清不适用人群、把治疗类问题交回给医生。这样的表述既合规，也更容易建立信任。</div>
+
+  <h2>直播口语里最容易踩的六个句式</h2>
+  <ol>
+    <li><b>"我吃了××年，你们看我气色"</b> —— 以使用者形象作证明，风险高。改成讲口感、包装、复购这类与功效无关的细节。</li>
+    <li><b>"评论区这位阿姨说她血压降了"</b> —— 引用他人疗效属于间接承诺。不要念这类评论。</li>
+    <li><b>"今天不买，明天就没有这个价"</b> —— 虚假的价格紧迫感。真有限时就直接说清截止时间与规则。</li>
+    <li><b>"这个成分专门针对××病"</b> —— 功能与疾病挂钩。只能说批准证书上写的保健功能。</li>
+    <li><b>"儿童、孕妇也能吃"</b> —— 超出标签适宜人群。以标签为准，不扩大人群。</li>
+    <li><b>"医院的药先停一停，试试这个"</b> —— 直接违规且危险性最高。任何情况下都不要说。</li>
+  </ol>
+
+  <h2>把提示写进提词脚本</h2>
+  <p>合规提示最容易在直播中被忘掉，最好的办法是让它变成脚本的一部分——用「中控配合」把固定提示挂到需要的位置，念到那一句时提示正好在屏幕上：</p>
+  <pre><code>【主播】先看蓝帽子，国食健注 G2025xxxxxx，批准的保健功能是「有助于维持血脂健康水平」。
+中控配合：弹资质特写；把「保健功能」一栏放大常驻。
+
+【主播】正在吃降脂药的家人注意，药不能停，一定要先问医生。
+中控配合：把「本品不能代替药物」贴片常驻屏幕下方。
+
+【主播】适宜人群和不适宜人群都写在标签上，下单前先看一眼。
+中控配合：弹出「不适宜人群」截图。</code></pre>
+
+  <h2>开播前 8 条自查</h2>
+  <ul>
+    <li>① 脚本里搜一遍红线词表，确认 0 命中；</li>
+    <li>② 所有功能表述都能在批准证书上找到对应文字；</li>
+    <li>③ 有没有出现"替代药物/停药"类表述；</li>
+    <li>④ 有没有用专家、医生、患者形象或名义作证明；</li>
+    <li>⑤ 价格、折扣、赠品是否与实际一致，有没有虚假紧迫；</li>
+    <li>⑥ 「本品不能代替药物」是否既有口播、又有屏幕常驻；</li>
+    <li>⑦ 适宜/不适宜人群是否在直播中说明过；</li>
+    <li>⑧ 中控是否准备好了资质、检测报告、标签截图。</li>
+  </ul>
+
+  <div class="cta">
+    <b>让合规提示跟着台词走</b>
+    在 <a href="studio.html">Arvea 提词工作台</a> 里，以「中控配合：」开头的动作会自动挂到对应那句台词下面；念到那句，提示就在眼前，不靠记。
+  </div>
+
+  <div class="footlinks">
+    相关内容：<a href="script-template.html">直播脚本模板（五段式）</a> · <a href="control-room.html">中控提词怎么做</a> · <a href="docx-format.html">docx 脚本格式规范</a>
+  </div>
+  <p style="margin-top:22px;font-size:12px;color:#9aa0a6">内容更新于 2026-12-01</p>
+</div>
+
+<script>
+document.body.classList.add("ready");
+</script>
+</body>
+</html>

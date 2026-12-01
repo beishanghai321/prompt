@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>直播提词故障排查：跟读不准、脚本解析失败、卡顿 | Arvea</title>
+<meta name="description" content="直播提词常见故障的排查手册：脚本解析失败、全部挤成一个板块、说话人标签异常、跟读不准或延迟、跟读乱跳、AI 整理不生效、历史脚本丢失、长脚本卡顿。按现象定位原因，附具体处理步骤。" />
+<meta name="keywords" content="直播提词故障,提词器排查,语音跟读不准,脚本解析失败,提词卡顿" />
+<meta name="author" content="Arvea" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://prompt.arvea.cn/troubleshooting" />
+<meta name="theme-color" content="#ffffff" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Arvea 直播提词工作台" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content="直播提词故障排查：跟读不准、脚本解析失败、卡顿" />
+<meta property="og:description" content="按现象定位原因：8 类常见故障与具体处理步骤。" />
+<meta property="og:url" content="https://prompt.arvea.cn/troubleshooting" />
+<meta property="og:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://prompt.arvea.cn/assets/og-cover.jpg" />
+<meta name="google-site-verification" content="b2eG_7wgUNd6o7n81xDLYXKqUCAJsV0KQaZJ9VHylcc" />
+<link rel="icon" href="assets/logo-mark-v3.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="preload" href="assets/fonts/noto-site.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="assets/fonts/noto-v3.css" />
+<style>
+:root{--ink:#1d1d1f;--ink-2:#3a3a3c;--muted:#6e6e73;--line:#e6e6eb;--primary:#0066cc;--font:"Noto Sans SC","Noto Sans SC Fallback",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.75;opacity:0;transition:opacity .24s ease}
+body.ready{opacity:1}body.leaving{opacity:0}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:54px;padding:0 24px;background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+.topbar .name{font-weight:600}.topbar .sub{color:var(--muted);font-size:13px}
+.topbar .sp{margin-left:auto;display:flex;gap:18px;font-size:13px}
+.topbar a{color:var(--ink-2);text-decoration:none}.topbar a:hover{color:var(--primary)}
+.wrap{max-width:760px;margin:0 auto;padding:40px 24px 80px}
+.crumbs{margin:0 0 22px;font-size:12.5px;color:var(--muted);display:flex;gap:8px}
+.crumbs a{color:var(--primary);text-decoration:none}
+h1{font-size:34px;line-height:1.28;letter-spacing:-.02em;font-weight:600;margin-bottom:14px}
+.lede{font-size:15px;color:var(--muted);margin-bottom:26px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:38px 0 12px}
+h3{font-size:16.5px;font-weight:600;margin:24px 0 8px}
+p{margin:10px 0;font-size:15px;color:var(--ink-2)}
+ul,ol{margin:10px 0 10px 22px;color:var(--ink-2);font-size:15px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f7f9fc;font-weight:600}
+code{background:#f3f5f8;border-radius:5px;padding:1.5px 5px;font-size:13px}
+pre{background:#0f1828;color:#e6edf6;border-radius:12px;padding:16px 18px;overflow:auto;font-size:12.5px;line-height:1.7;margin:14px 0}
+pre code{background:none;color:inherit;padding:0}
+blockquote{border-left:3px solid #cfe0f4;background:#f7fbff;padding:10px 14px;margin:14px 0;color:var(--ink-2);font-size:14px}
+.note{background:#fbfaf5;border:1px solid #f0ead6;border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);margin:16px 0}
+.cta{margin:34px 0 10px;padding:18px 20px;border:1px solid #cfe2f6;background:#f6faff;border-radius:14px}
+.cta b{display:block;margin-bottom:6px}
+.cta a{color:var(--primary);text-decoration:none}
+.footlinks{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.footlinks a{color:var(--primary);text-decoration:none}
+@media (max-width:760px){h1{font-size:26px}h2{font-size:19px}.wrap{padding:26px 18px 60px}.topbar a{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}table{font-size:12.5px}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://prompt.arvea.cn/troubleshooting#article",
+      "headline": "直播提词故障排查：跟读不准、脚本解析失败、卡顿",
+      "description": "8 类常见故障的现象、原因与处理步骤：脚本解析失败、挤成一个板块、标签异常、跟读不准、跟读乱跳、AI 不生效、历史丢失、长脚本卡顿。",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "author": { "@type": "Organization", "name": "Arvea" },
+      "publisher": { "@type": "Organization", "name": "Arvea", "logo": { "@type": "ImageObject", "url": "https://prompt.arvea.cn/assets/logo-mark-v3.svg" } },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://prompt.arvea.cn/troubleshooting" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://prompt.arvea.cn/troubleshooting#faq",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        { "@type": "Question", "name": "跟读高亮一直不动是为什么？", "acceptedAnswer": { "@type": "Answer", "text": "先看状态行提示：显示「没对上脚本」说明识别到了但内容不匹配，多半是脱稿或念错；显示「待命」且无文字，多半是麦克风没进去，检查系统输入设备与浏览器权限。" } },
+        { "@type": "Question", "name": "脚本导入后只有「整场」一个板块怎么办？", "acceptedAnswer": { "@type": "Answer", "text": "说明脚本里没有板块标题。补一行「环节1：开场（0—5分钟）」即可；或者勾选「AI 智能整理」，让它按内容自动切成 4—8 个板块。" } },
+        { "@type": "Question", "name": "换了台电脑，历史脚本不见了？", "acceptedAnswer": { "@type": "Answer", "text": "历史脚本存在本机浏览器的 localStorage 里，不跟随账号。换电脑前在原机器上点「导出」保存 JSON，到新机器上点「导入」即可。" } }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://prompt.arvea.cn/" },
+        { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://prompt.arvea.cn/about" },
+        { "@type": "ListItem", "position": 3, "name": "故障排查", "item": "https://prompt.arvea.cn/troubleshooting" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <span class="name">Arvea</span><span class="sub">提词工作台</span>
+  <span class="sp"><a href="index.html">首页</a><a href="studio.html">开始制作</a><a href="guide.html">使用说明</a></span>
+</div>
+
+<div class="wrap">
+  <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><span>/</span><span aria-current="page">故障排查</span></nav>
+
+  <h1>直播提词故障排查：跟读不准、脚本解析失败、卡顿</h1>
+  <p class="lede">直播开播前 5 分钟出问题最要命。这一页按「现象 → 原因 → 处理」组织，先看待命状态行，再对照下面的表。</p>
+
+  <h2>先看状态行，再查表</h2>
+  <p>提词屏左上的状态行是判断故障的第一手信息，它大致分四种：</p>
+  <table>
+    <thead><tr><th style="width:34%">状态行显示</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>跟读引擎：云端流式</td><td>引擎已就绪，等你说第一句</td></tr>
+      <tr><td>跟读中 · 置信 62%</td><td>识别到了，且对上了脚本</td></tr>
+      <tr><td>待命 · 没对上脚本</td><td>识别到了文字，但和脚本不匹配（脱稿/念错/换说法）</td></tr>
+      <tr><td>云端听到：…</td><td>识别有结果但置信偏低，属正常待命状态</td></tr>
+    </tbody>
+  </table>
+
+  <h2>① 导入后提示「没解析到台词」</h2>
+  <p><b>原因</b>：脚本里没有任何一处能识别成说话人的标记。</p>
+  <ul>
+    <li>每条台词前加 <code>【名字】</code> 或 <code>名字：</code>；</li>
+    <li>或者干脆不写说话人——单人脚本会被识别为单人并统一标「主播」，同样能出提词。</li>
+  </ul>
+  <p>如果只是部分段落丢了，检查是不是那一行的「说话人」超过了 28 个字符，或开头出现了 <code>【</code> 却没闭合。</p>
+
+  <h2>② 整篇只有「整场」一个板块</h2>
+  <p><b>原因</b>：没有任何板块标题。补一行即可：</p>
+  <pre><code>环节1：开场问候（0—5分钟）</code></pre>
+  <p>或者勾选「AI 智能整理」，它会按内容自动切成 4—8 个板块并命名。</p>
+
+  <h2>③ 附录内容混进了提词</h2>
+  <p><b>原因</b>：停止规则只认特定的大标题。把附录标题改成下列任一种，之后的内容会被自动跳过：</p>
+  <ul>
+    <li><code>四、常见问题</code> / <code>附录</code> / <code>物料清单</code> / <code>FAQ</code></li>
+  </ul>
+
+  <h2>④ 说话人标签显示不对</h2>
+  <table>
+    <thead><tr><th style="width:38%">现象</th><th>原因与处理</th></tr></thead>
+    <tbody>
+      <tr><td>全部显示「主播」</td><td>被判成单人脚本。检查脚本里是不是只有一个人名，或标签写成了「0-5 分钟 | 开场痛点留人」这种时间+板块式（它不算人物）。</td></tr>
+      <tr><td>标签被截成「开场…」</td><td>标签列宽度固定 6.6em，超长自动省略号。鼠标悬停可看全名，或把标签改短。</td></tr>
+      <tr><td>正文左边缘参差不齐</td><td>旧版本问题，现已固定列宽；若仍出现，强制刷新（Ctrl+Shift+R）加载新版本。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>⑤ 跟读不准 / 延迟大</h2>
+  <ol>
+    <li><b>先看用的哪个引擎</b>：面板上会写「云端流式」「浏览器识别」还是「本地 whisper」。本地模型在纯 CPU 上明显慢，建议切回云端。</li>
+    <li><b>云端没配置</b>：站点需要讯飞密钥才会启用云端；未配置时会自动降级到浏览器识别或本地模型。</li>
+    <li><b>麦克风不是主播用的那支</b>：系统默认输入设备经常是笔记本内置麦。换成领夹麦或调音台输入。</li>
+    <li><b>环境噪音</b>：空调、风扇、音箱回授都会影响识别；领夹麦 + 关闭外放效果最好。</li>
+    <li><b>长句识别慢</b>：云端按句返回时，一句太长就要等说完；建议脚本一句控制在 30 字以内。</li>
+  </ol>
+
+  <h2>⑥ 跟读乱跳 / 跳错板块</h2>
+  <ul>
+    <li><b>脱稿太久</b>：上下文丢失后，系统会停在原地等你回到脚本，这是设计行为；</li>
+    <li><b>其他人在说话</b>：助播、嘉宾的声音会被识别进去，导致匹配偏移；建议跟读时只有主播的麦克风进系统；</li>
+    <li><b>远距离跳转需要两帧一致</b>：单帧听起来像下一段时会先观察一帧，避免听岔乱跳；连续念两句就会跟上。</li>
+  </ul>
+
+  <h2>⑦ 点了「生成提词」但 AI 没反应</h2>
+  <table>
+    <thead><tr><th style="width:40%">状态行提示</th><th>处理</th></tr></thead>
+    <tbody>
+      <tr><td>需要先完成人机验证</td><td>登录弹窗里的人机验证没过，刷新页面重新验证</td></tr>
+      <tr><td>访客体验次数已用完</td><td>访客每天有次数上限，登录后可无限使用</td></tr>
+      <tr><td>操作太快了，请 N 秒后再试</td><td>60 秒冷却，等一下即可</td></tr>
+      <tr><td>AI 整理不可用</td><td>服务端未配置模型密钥或网络异常；会自动按原文解析，不影响生成提词</td></tr>
+    </tbody>
+  </table>
+
+  <h2>⑧ 换电脑后历史脚本不见了</h2>
+  <p>历史脚本保存在<b>本机浏览器</b>（localStorage），不跟随账号同步。换机器或清缓存前：</p>
+  <ul>
+    <li>在原机器点「导出」，得到一份 JSON；</li>
+    <li>到新机器点「导入」即可恢复；</li>
+    <li>历史列表一次显示 5 条，其余的用滚轮查看。</li>
+  </ul>
+
+  <h2>⑨ 长脚本卡顿</h2>
+  <ul>
+    <li>单篇 200 句以内一般无感；超过 500 句建议拆成上下两场；</li>
+    <li>关掉不用的浏览器标签，尤其是同时开着多个提词页；</li>
+    <li>开播时不要在后台做视频剪辑、导出等重任务。</li>
+  </ul>
+
+  <h2>五分钟排查顺序</h2>
+  <ol>
+    <li>看状态行 → 判断是"没识别到"还是"识别到但没对上"；</li>
+    <li>没识别到 → 查麦克风权限、输入设备、是否静音；</li>
+    <li>识别到没对上 → 确认念的是不是脚本原话；</li>
+    <li>都不对 → 切换到「浏览器识别」或「云端流式」再试一次；</li>
+    <li>还不行 → 换一份小脚本（比如 3 句）验证工具本身是否正常。</li>
+  </ol>
+
+  <div class="cta">
+    <b>需要更细的说明</b>
+    完整的脚本格式、AI 整理与跟读设置都在 <a href="guide.html">使用说明</a> 里；脚本怎么写最快，看 <a href="docx-format.html">docx 格式规范</a>。
+  </div>
+
+  <div class="footlinks">
+    相关内容：<a href="guide.html">使用说明</a> · <a href="docx-format.html">docx 脚本格式规范</a> · <a href="ai-vs-teleprompter.html">AI 提词和传统提词器的区别</a>
+  </div>
+  <p style="margin-top:22px;font-size:12px;color:#9aa0a6">内容更新于 2026-12-01</p>
+</div>
+
+<script>
+document.body.classList.add("ready");
+</script>
+</body>
+</html>

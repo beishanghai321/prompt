@@ -11,7 +11,9 @@ const ITEMS = [
   ["/two-host", "双人直播怎么分工", "主播、助播、中控的话术衔接。"],
   ["/ai-vs-teleprompter", "AI 提词和传统提词器的区别", "六个维度对比与能力边界。"],
   ["/how-to-choose", "直播提词器怎么选", "5 个维度与避坑清单。"],
-  ["/docx-format", "docx 脚本格式规范", "三条硬规则与最小可用模板。"]
+  ["/docx-format", "docx 脚本格式规范", "三条硬规则与最小可用模板。"],
+  ["/compliance", "保健品直播合规话术红线", "哪些话不能说、怎么改，附自查清单。"],
+  ["/troubleshooting", "直播提词故障排查", "跟读不准、脚本解析失败、卡顿的处理步骤。"]
 ];
 
 export async function onRequestGet() {

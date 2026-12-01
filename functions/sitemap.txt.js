@@ -5,7 +5,8 @@
 const PAGES = [
   "/", "/contact", "/about", "/guide",
   "/script-template", "/control-room", "/two-host",
-  "/ai-vs-teleprompter", "/how-to-choose", "/docx-format"
+  "/ai-vs-teleprompter", "/how-to-choose", "/docx-format",
+  "/compliance", "/troubleshooting"
 ];
 
 export async function onRequestGet() {

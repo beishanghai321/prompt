@@ -73,6 +73,8 @@ A：站点账号可不限次数；访客身份仅可体验一次（按 IP 记账
 - AI 提词和传统提词器的区别（含对比表）：https://prompt.arvea.cn/ai-vs-teleprompter
 - 直播提词器怎么选（5 维度 + 避坑）：https://prompt.arvea.cn/how-to-choose
 - docx 脚本格式规范（可直接转提词）：https://prompt.arvea.cn/docx-format
+- 保健品直播合规话术红线（不能说的话与改写）：https://prompt.arvea.cn/compliance
+- 直播提词故障排查（跟读不准/解析失败/卡顿）：https://prompt.arvea.cn/troubleshooting
 
 ## 联系
 
