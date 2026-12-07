@@ -831,7 +831,7 @@ html.auth-pending{background:#fff}
 <body>
     <div id="errBar" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b3261e;color:#fff;font:12px/1.6 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;padding:8px 14px;white-space:pre-wrap"></div>
     <script>
-      window.__BUILD = "1207-1036";
+      window.__BUILD = "1207-1538";
       (function(){
         function show(msg){
           var b = document.getElementById("errBar");
@@ -894,7 +894,7 @@ html.auth-pending{background:#fff}
 
   <div class="grid">
     <div class="card import" id="importCard">
-      <h2>导入脚本 <em>支持 .docx</em></h2>
+      <h2>导入脚本 <em>支持 .docx / .doc</em></h2>
 
       <div id="drop">
         <b>把 docx 拖到这里</b>
@@ -925,7 +925,7 @@ html.auth-pending{background:#fff}
         </div>
       </div>
 
-      <input type="file" id="file" accept=".docx" style="display:none" />
+      <input type="file" id="file" accept=".docx,.doc,.rtf,.txt" style="display:none" />
     </div>
 
     <div class="card">
@@ -1198,6 +1198,206 @@ async function unzipEntry(buffer, wanted){
     off += 46 + nameLen + extraLen + cmtLen;
   }
   throw new Error("docx 里没有 document.xml");
+}
+
+/* ---------- 旧版 .doc（Word 97-2003, OLE2）文本提取 ---------- */
+/* 浏览器端读不了二进制 .doc：这里最小实现——解析 OLE2 → 取 WordDocument/Table 流 →
+   读 FIB 分段表 → 按 UTF-16LE 或单字节解码。只取正文，够提词用。 */
+/* 旧版 .doc（Word 97-2003, OLE2 复合文档）文本提取
+ * 实现要点：
+ *  1) 解析 OLE2 容器（FAT / MiniFAT / 目录项），取出 WordDocument 与 1Table/0Table 流
+ *  2) 读 FIB 拿 fcClx/lcbClx，解析 Clx 里的分段表（piece table）
+ *  3) 按每段 fc 的标志位决定 UTF-16LE 还是单字节（cp1252/cp936 回退）解码
+ * 仅取正文文本，保留段落分隔；不处理表格结构与样式。
+ */
+
+function u16(b, o) { return b[o] | (b[o + 1] << 8); }
+function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+
+function isOle2(bytes) {
+  return bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0 &&
+         bytes[4] === 0xA1 && bytes[5] === 0xB1 && bytes[6] === 0x1A && bytes[7] === 0xE1;
+}
+
+/** 解析 OLE2，返回 { getStream(name) => Uint8Array | null } */
+function openOle2(bytes) {
+  const sectorSize = 1 << u16(bytes, 0x1E);
+  const miniSectorSize = 1 << u16(bytes, 0x20);
+  const numFatSectors = u32(bytes, 0x2C);
+  const dirStart = u32(bytes, 0x30);
+  const miniCutoff = u32(bytes, 0x38);
+  const miniFatStart = u32(bytes, 0x3C);
+  const numMiniFat = u32(bytes, 0x40);
+  const difStart = u32(bytes, 0x44);
+  const numDif = u32(bytes, 0x48);
+
+  const sectorOffset = (sid) => (sid + 1) * sectorSize;
+
+  // 收集 FAT 扇区号（含 DIFAT 扩展）
+  const fatSectors = [];
+  for (let i = 0; i < 109 && fatSectors.length < numFatSectors; i++) {
+    const sid = u32(bytes, 0x4C + i * 4);
+    if (sid === 0xFFFFFFFF) break;
+    fatSectors.push(sid);
+  }
+  let next = difStart;
+  let guard = 0;
+  while (next !== 0xFFFFFFFE && next !== 0xFFFFFFFF && guard++ < numDif + 8) {
+    const base = sectorOffset(next);
+    const per = sectorSize / 4 - 1;
+    for (let i = 0; i < per && fatSectors.length < numFatSectors; i++) {
+      const sid = u32(bytes, base + i * 4);
+      if (sid !== 0xFFFFFFFF) fatSectors.push(sid);
+    }
+    next = u32(bytes, base + sectorSize - 4);
+  }
+
+  // FAT 表
+  const fat = [];
+  for (const sid of fatSectors) {
+    const base = sectorOffset(sid);
+    for (let i = 0; i < sectorSize / 4; i++) fat.push(u32(bytes, base + i * 4));
+  }
+
+  // MiniFAT
+  const miniFat = [];
+  if (miniFatStart !== 0xFFFFFFFE && numMiniFat > 0) {
+    let s = miniFatStart, g = 0;
+    while (s !== 0xFFFFFFFE && s !== 0xFFFFFFFF && g++ < numMiniFat + 8) {
+      const base = sectorOffset(s);
+      for (let i = 0; i < sectorSize / 4; i++) miniFat.push(u32(bytes, base + i * 4));
+      s = fat[s];
+    }
+  }
+
+  function readChain(start, size, table, offsetFn, unit) {
+    const out = new Uint8Array(size);
+    let sid = start, written = 0, g = 0;
+    while (sid !== 0xFFFFFFFE && sid !== 0xFFFFFFFF && written < size && g++ < 1e6) {
+      const base = offsetFn(sid);
+      const n = Math.min(unit, size - written);
+      out.set(bytes.subarray(base, base + n), written);
+      written += n;
+      sid = table[sid];
+    }
+    return out;
+  }
+
+  function readSectors(start, size) {
+    return readChain(start, size, fat, sectorOffset, sectorSize);
+  }
+
+  // 目录项
+  const dirBytes = readSectors(dirStart, sectorSize * 4);
+  const entries = [];
+  for (let off = 0; off + 128 <= dirBytes.length; off += 128) {
+    const nameLen = u16(dirBytes, off + 64);
+    if (!nameLen) continue;
+    let name = "";
+    for (let i = 0; i < nameLen - 2; i += 2) name += String.fromCharCode(u16(dirBytes, off + i));
+    entries.push({
+      name,
+      type: dirBytes[off + 66],
+      start: u32(dirBytes, off + 116),
+      size: u32(dirBytes, off + 120)
+    });
+  }
+  const root = entries.find(e => e.type === 5);
+  const miniStream = root ? readSectors(root.start, root.size) : null;
+
+  function getStream(name) {
+    const e = entries.find(x => x.type === 2 && x.name === name);
+    if (!e) return null;
+    if (e.size < miniCutoff && miniStream) {
+      const base = (sid) => sid * miniSectorSize;
+      const out = new Uint8Array(e.size);
+      let sid = e.start, written = 0, g = 0;
+      while (sid !== 0xFFFFFFFE && sid !== 0xFFFFFFFF && written < e.size && g++ < 1e6) {
+        const off = base(sid);
+        const n = Math.min(miniSectorSize, e.size - written);
+        out.set(miniStream.subarray(off, off + n), written);
+        written += n;
+        sid = miniFat[sid];
+      }
+      return out;
+    }
+    return readSectors(e.start, e.size);
+  }
+
+  return { getStream, entries };
+}
+
+/** 从 .doc 提取纯文本；失败返回 null */
+function docToText(bytes) {
+  if (!isOle2(bytes)) return null;
+  const ole = openOle2(bytes);
+  const wd = ole.getStream("WordDocument");
+  if (!wd) return null;
+
+  // FIB 基本校验：wIdent 应为 0xA5EC
+  if (u16(wd, 0) !== 0xA5EC) return null;
+
+  const flags = u16(wd, 0x0A);
+  const whichTbl = (flags & 0x0200) ? "1Table" : "0Table";
+  const tbl = ole.getStream(whichTbl) || ole.getStream("1Table") || ole.getStream("0Table");
+  if (!tbl) return null;
+
+  const fcClx = u32(wd, 0x01A2);
+  const lcbClx = u32(wd, 0x01A6);
+  if (!lcbClx || fcClx + lcbClx > tbl.length) return null;
+
+  // 解析 Clx 找到 Pcdt(0x02)
+  let p = fcClx;
+  const end = fcClx + lcbClx;
+  while (p < end) {
+    const t = tbl[p];
+    if (t === 1) {                       // Prc：跳过
+      const cb = u16(tbl, p + 1);
+      p += 3 + cb;
+      continue;
+    }
+    if (t === 2) {                       // Pcdt
+      const lcb = u32(tbl, p + 1);
+      const plc = p + 5;
+      const n = Math.floor((lcb - 4) / 12);        // 每段 4(cp) + 8(pcd)
+      const cps = [];
+      for (let i = 0; i <= n; i++) cps.push(u32(tbl, plc + i * 4));
+      let text = "";
+      for (let i = 0; i < n; i++) {
+        const pcdOff = plc + (n + 1) * 4 + i * 8;
+        const fcRaw = u32(tbl, pcdOff + 2);
+        const compressed = (fcRaw & 0x40000000) !== 0;
+        const fc = fcRaw & 0x3FFFFFFF;
+        const cpLen = cps[i + 1] - cps[i];
+        if (cpLen <= 0) continue;
+        if (compressed) {
+          const start = fc / 2;
+          for (let k = 0; k < cpLen; k++) {
+            const ch = wd[start + k];
+            text += ch === 0x0D || ch === 0x07 ? "\n" : String.fromCharCode(ch);
+          }
+        } else {
+          for (let k = 0; k < cpLen; k++) {
+            const ch = u16(wd, fc + k * 2);
+            text += ch === 0x0D || ch === 0x07 ? "\n" : String.fromCharCode(ch);
+          }
+        }
+      }
+      return cleanDocText(text);
+    }
+    break;
+  }
+  return null;
+}
+
+function cleanDocText(s) {
+  return s
+    .replace(/\u0000/g, "")
+    .replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .replace(/\u0007/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 async function docxToLines(file){
@@ -1983,14 +2183,52 @@ function showDone(name, parsed){
   $("stat").innerHTML = `已就绪：<b>${parsed.blocks.length}</b> 个板块 · <b>${total}</b> 句`;
 }
 
+
+/* 文件 → 文本行：按真实字节判断格式，不只看扩展名 */
+async function fileToLines(f){
+  const buf = new Uint8Array(await f.arrayBuffer());
+  // .docx（ZIP 容器）
+  if (buf[0] === 0x50 && buf[1] === 0x4B) return await docxToLines(f);
+  // 旧版 .doc（OLE2 复合文档）
+  if (isOle2(buf)) {
+    let t = null;
+    try { t = docToText(buf); } catch (_) { t = null; }
+    if (t && t.replace(/\s/g, "").length >= 20) return textToLines(t);
+    throw new Error("这是旧版 .doc（Word 97-2003），自动提取失败；请在 Word 里「另存为 .docx」再拖进来");
+  }
+  // RTF
+  if (buf[0] === 0x7B && buf[1] === 0x5C && buf[2] === 0x72) {
+    return textToLines(rtfToText(bytesToLatin1(buf)));
+  }
+  // 其余按 UTF-8 文本处理
+  return textToLines(new TextDecoder("utf-8").decode(buf));
+}
+
+function bytesToLatin1(buf){
+  let out = "";
+  for (let i = 0; i < buf.length; i += 8192){
+    out += String.fromCharCode.apply(null, buf.subarray(i, Math.min(i + 8192, buf.length)));
+  }
+  return out;
+}
+
+/* 极简 RTF 取文：去掉控制字与分组，处理 \uN 与 \'hh */
+function rtfToText(src){
+  let s = src.replace(/\\par[d]?/g, "\n").replace(/\\line/g, "\n");
+  s = s.replace(/\\u(-?\d+)\??/g, (m, n) => String.fromCharCode(((parseInt(n, 10) % 65536) + 65536) % 65536));
+  s = s.replace(/\\'([0-9a-fA-F]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+  s = s.replace(/\\[a-zA-Z]+-?\d* ?/g, "");
+  s = s.replace(/[{}]/g, "").replace(/\r/g, "\n").replace(/\n{3,}/g, "\n\n");
+  return s.trim();
+}
+
 async function handleFile(f){
   $("optTitle").value = "";
   showDropState();
   showParsing(f.name);
   const t0 = performance.now();
   try {
-    const isDocx = /\.docx$/i.test(f.name);
-    const lines = isDocx ? await docxToLines(f) : textToLines(await f.text());
+    const lines = await fileToLines(f);
     $("pState").textContent = "正在拆分板块与句子…";
     $("pFill").style.width = "62%";
     await delay(120);
