@@ -67,6 +67,8 @@ export async function onRequestGet({ request, env }) {
 
 /** Cloudflare Turnstile 人机验证：未配置 secret 时自动跳过 */
 export async function verifyTurnstile(request, env){
+  // 开关：默认关闭。需要恢复验证时，在 Cloudflare 变量里加 TURNSTILE_ENABLED=1
+  if (!(env && env.TURNSTILE_ENABLED === "1")) return { ok: true, skipped: true };
   const secret = env && env.TURNSTILE_SECRET;
   if (!secret) return { ok: true, skipped: true };
   const token = request.headers.get("X-Turnstile-Token") || "";

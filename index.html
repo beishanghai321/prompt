@@ -653,7 +653,7 @@ document.querySelectorAll('.topbar a[href$=".html"]').forEach(a => {
   if (goWork) goWork.addEventListener("click", e => gate(e, NEXT));
 
   /* ---------- 登录人机验证（Turnstile） ---------- */
-  const TS_KEY = "0x4AAAAAAGZbF6D0Dx0KLM4t";
+  const TS_KEY = "";   /* 人机验证已关闭；需要恢复时填回 Turnstile sitekey，并在 Cloudflare 设 TURNSTILE_ENABLED=1 */
   let tsToken = "", tsWidget = null, tsReady = null;
 
   function loadTurnstile(){
@@ -718,9 +718,12 @@ document.querySelectorAll('.topbar a[href$=".html"]').forEach(a => {
     const u = user.value.trim(), p = pass.value;
     if (!u || !p){ err.textContent = "请填写账号和密码"; return; }
     goBtn.disabled = true; goBtn.textContent = "验证中…"; err.textContent = "";
-    await mountTurnstile();
-    const tsTok = await turnstileFor();
-    if (!tsTok){ err.textContent = "正在加载人机验证，请稍候再点一次"; goBtn.disabled = false; goBtn.textContent = "登录并开始制作"; return; }
+    let tsTok = "";
+    if (TS_KEY){
+      await mountTurnstile();
+      tsTok = await turnstileFor();
+      if (!tsTok){ err.textContent = "正在加载人机验证，请稍候再点一次"; goBtn.disabled = false; goBtn.textContent = "登录并开始制作"; return; }
+    }
     try{
       const r = await fetch("/api/login", {
         method: "POST", headers: { "Content-Type": "application/json", "X-Turnstile-Token": tsTok },
@@ -755,9 +758,12 @@ document.querySelectorAll('.topbar a[href$=".html"]').forEach(a => {
       await new Promise(r => setTimeout(r, 260));
       goBtn.disabled = false;
 
-      await mountTurnstile();
-      const tsTok2 = await turnstileFor();
-      if (!tsTok2){ err.textContent = "正在加载人机验证，请稍候再点一次"; guestBtn.disabled = false; guestBtn.textContent = "以访客身份进入"; return; }
+      let tsTok2 = "";
+      if (TS_KEY){
+        await mountTurnstile();
+        tsTok2 = await turnstileFor();
+        if (!tsTok2){ err.textContent = "正在加载人机验证，请稍候再点一次"; guestBtn.disabled = false; guestBtn.textContent = "以访客身份进入"; return; }
+      }
       const r = await fetch("/api/guest", { method: "POST", headers: { "X-Turnstile-Token": tsTok2 } });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d && d.ok){
